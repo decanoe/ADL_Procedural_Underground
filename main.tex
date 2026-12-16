@@ -1,0 +1,85 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[french]{babel}
+
+% Packages supplémentaires
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath} % Insertion de mathématiques
+\usepackage{graphicx} % Insertion de figures
+\usepackage{csquotes} % Insertion de figures
+\usepackage{xcolor} % Gestion des couleurs en Latex
+\usepackage[colorlinks=true,allcolors=blue]{hyperref} % Insertion de liens/hyperliens
+\usepackage{listings} % Insertion de code
+\usepackage[french, onelanguage]{algorithm2e} % Insertion d'algorithmes
+\usepackage{caption}
+\usepackage{subcaption} % Insertion de sous-figures
+
+\input{newCommands.tex}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=1.0\textwidth]{img/logo_unilim_fst.pdf}
+    \vspace{2cm}
+    
+    {\scshape\LARGE MASTER 1 INFORMATIQUE \par}
+    
+    \vspace{4.5cm}
+    {\scshape\Large Analyse et Développement Logiciel \par}
+    {\huge \textbf{Souterrain procédural}\par}
+    \vspace{4.5cm}
+    
+    {\Large\itshape
+    DENIS Louna \\
+    VILLETORTE Evan \\
+    DE CAESTECKER Noé
+    \par}
+    \vfill
+    
+    \textbf{Encadrants~:}\par
+    MARIA Maxime
+    \vfill
+    
+    {\large \today \par}
+\end{titlepage}
+\newpage
+
+\begingroup
+\hypersetup{linkcolor=black}  % Désactive la couleur des liens dans la table des matières
+\tableofcontents
+\endgroup
+\newpage
+
+\input{sections/1_introduction} %all of us
+
+% A FINIR AVANT LE 28/12 !!!!
+\input{sections/2_ECS} %noe
+% \input{sections/3_scene} %evan
+% \input{sections/4_transform} %louna
+\input{sections/5_render} %noe
+% \input{sections/6_physics} %evan
+\input{sections/7_terrain} %noe
+\input{sections/8_generation_procedurale} %noe
+% \input{sections/9_pathfinding} %louna
+% \input{sections/10_gameplay} %player:evan, npc:louna
+
+\input{sections/11_repartition} %all of us
+
+\newpage
+
+
+% ==============================================================
+%                              Annexe
+% ==============================================================
+\appendix
+\section{Annexe 1}
+
+% ==============================================================
+%                            Bibliographie
+% ==============================================================
+\bibliographystyle{alpha}
+\bibliography{bibliographie}
+
+\end{document}

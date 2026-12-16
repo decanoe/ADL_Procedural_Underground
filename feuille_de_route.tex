@@ -1,0 +1,80 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[french]{babel}
+
+% Packages supplémentaires
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath} % Insertion de mathématiques
+\usepackage{graphicx} % Insertion de figures
+\usepackage{subfigure} % Insertion de sous-figures
+\usepackage{csquotes} % Insertion de figures
+\usepackage{xcolor} % Gestion des couleurs en Latex
+\usepackage[colorlinks=true,allcolors=blue]{hyperref} % Insertion de liens/hyperliens
+\usepackage{listings} % Insertion de code
+\usepackage[french, onelanguage]{algorithm2e} % Insertion d'algorithmes
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=1.0\textwidth]{img/logo_unilim_fst.pdf}
+    \vspace{2cm}
+    
+    {\scshape\LARGE MASTER 1 INFORMATIQUE \par}
+    
+    \vspace{4.5cm}
+    {\scshape\Large Analyse et Développement Logiciel \par}
+    {\scshape\Large Feuille de route \par}
+    {\huge \textbf{Souterrain procédural}\par}
+    \vspace{4.5cm}
+    
+    {\Large\itshape
+    DENIS Louna \\
+    VILLETORTE Evan \\
+    DE CAESTECKER Noé
+    \par}
+    \vfill
+    
+    \textbf{Encadrants~:}\par
+    MARIA Maxime
+    \vfill
+    
+    {\large \today \par}
+\end{titlepage}
+\newpage
+
+\section{Spécifications fonctionnelles \& contexte}
+L'objectif de ce projet est de créer un environnement de grottes générées procéduralement, prenant inspiration du jeu Deep Rock Galactic. Ces grottes seront modifiables par l'utilisateur et habitées par des personnages simples se déplaçant dans le terrain grâce à des méthodes de pathfinding, ainsi que par un personnage joueur sur lequel la caméra est centrée. Un moteur physique simple permettra aux personnages d'avoir des collisions entre eux et avec le terrain.
+
+Ce projet nous permettra ainsi d'étendre nos connaissances acquises dans le cours de Moteur 3D, en rajoutant des fonctionnalités qui utilisent le moteur graphique réalisé dans le cadre de ce cours.
+
+\section{Contraintes techniques}
+La structure du projet se basera sur le moteur graphique réalisé en cours de Moteur 3D au premier semestre, et sera donc développé en  C++, avec OpenGL et GLSL pour la partie graphique. 
+Nous limiterons l'usage de librairies aux fonctionnalités non essentielles au projet, telle que la librairie d'ECS\footnote{Entity Component System} ENTT.
+
+Le projet utilisera doxygen pour la documentation, CMakeLists pour la compilation, et aura comme attente technique de fonctionner à 30 FPS sur les machines de la salle I 213.
+
+\section{Principaux axes du projet}
+Chacun des axes sera développé en parallèle par un membre différent, basé sur un template commun implémentant l'ECS géré par ENTT, ainsi que les fonctionnements de base du moteur graphique.
+
+\subsection{Terrain procédural}
+\textbf{Noé DE CAESTECKER}\\
+Le terrain sera généré procéduralement grâce à la méthode des Marching tetrahedra. L'objectif est de générer le terrain directement sur le GPU, mais la manière de le faire reste encore à décider.
+
+Le temps estimé sans ordre précis est de 1 mois pour la génération et modification basique du terrain, 1 mois pour l'optimisation et 1 à 2 mois pour le perfectionnement des fonctions de densité afin de produire un résultat de meilleure qualité.
+
+\subsection{Moteur physique}
+\textbf{Evan VILLETORTE}\\
+Le moteur physique sera programmé par nous-même, sans utiliser de librairie de collisions toute faite. Il gérera les collisions entre entités - terrain et entités - entités.
+
+Nous limiterons les boites de collision des entités à des sphères ou des capsules.
+Le temps estimé est de 3 à 4 mois.
+
+\subsection{Pathfinding}
+\textbf{Louna DENIS}\\
+Le pathfinding utilisera principalement l'algorithme A* afin de gérer le déplacement de personnages non joueurs dans le terrain, ainsi que l'implémentation de Boids\footnote{bird-oid, qui a la forme d'un oiseau}, des entités se déplaçant en groupe selon des règles simples.
+
+Le temps estimé est de 2 mois pour l'implémentation d'A*, et 2 mois pour les boids.
+
+\end{document}

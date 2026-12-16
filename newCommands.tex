@@ -1,0 +1,74 @@
+% ===============================================================================
+%                            SECTION TITLE FORMATING
+% ===============================================================================
+\usepackage{titlesec} % modification des formats de titre
+
+% make subsubsections indices as letters and herit the subsection indice before it (example: 1-a)
+\renewcommand{\thesubsubsection}{\thesubsection{}\hspace{0.2em}-\hspace{0.2em}\alph{subsubsection}}
+
+% Change section title to "Partie X: title" in huge font
+\titleformat{\section}
+  {\huge\bfseries}
+  {Partie \thesection{}:}{1em}
+  {}
+  [\titlerule] % add a line under the section's title
+
+% Change subsection title to LARGE font
+\titleformat{\subsection}
+  {\LARGE\bfseries}
+  {\thesubsection}{1em}
+  {}
+
+% Change section title to "X-a) title" in large font
+\titleformat{\subsubsection}
+  {\large\bfseries}
+  {\thesubsubsection{})}{1em}
+  {}
+
+% ===============================================================================
+%                              REFERENCE FORMATING
+% ===============================================================================
+% reference with the name of the section in parenthesis (example: 1 (TP))
+\newcommand*{\fullref}[1]{\hyperref[{#1}]{\ref*{#1}~(\nameref*{#1})}} % One single link
+
+% ===============================================================================
+%                                 TODO COMMANDS
+% ===============================================================================
+\usepackage{todonotes} % todo command
+
+\newcommand{\todoNDC}[1]{\todo[inline,color=purple!40]{NDC: #1}}
+\newcommand{\todoEV}[1]{\todo[inline,color=blue!40]{EV: #1}}
+\newcommand{\todoLD}[1]{\todo[inline,color=green!40]{LD: #1}}
+
+% ===============================================================================
+%                      CODE COMMAND (for in text code sections)
+% ===============================================================================
+% use example:
+%       entt gives access to a class \code{entt\:\:registry}.
+% remember to use \ before : and _
+
+\usepackage{xparse}
+\ExplSyntaxOn
+\NewDocumentCommand{\breakcolon}{m} % adds \hspace{0pt} after each :: to allow for linebreaks
+ {
+  \tl_set:Nn \l__maxd_argument_tl { #1 }
+  \tl_replace_all:Nnn \l__maxd_argument_tl {\:\:} {::\hspace{0pt}}
+  \tl_use:N \l__maxd_argument_tl
+ }
+\tl_new:N \l__maxd_argument_tl
+\ExplSyntaxOff
+
+\ExplSyntaxOn
+\NewDocumentCommand{\breakcamelcase}{m} % adds \- whenever there is a switch from lowercase to uppercase to allow for hyphens
+ {
+  \tl_set:Nn \l_tmpa_tl { #1 }
+  \regex_replace_all:nnN
+   { ([a-z])([A-Z]) }
+   { \1 \c{mybreak} \2 }
+   \l_tmpa_tl
+  \tl_use:N \l_tmpa_tl
+ }
+\NewDocumentCommand{\mybreak}{}{\-}
+\ExplSyntaxOff
+
+\newcommand{\code}[1]{\texttt{\breakcamelcase{\breakcolon{#1}}}}

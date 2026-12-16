@@ -1,0 +1,84 @@
+% =========================
+%            Noé
+% =========================
+% those lines are here to remove VSCode false positive warnings
+%   chktex-file 8  - wrong length of dashes
+%   chktex-file 18 - Use either `` or '' as an alternative to `"'
+%   chktex-file 36 - space in front of parenthesis
+\clearpage
+\section{ECS}\label{sec:ECS}
+  Ce projet sera structuré selon le paradigme \emph{Entité-Composant-Système} (ou ECS), couramment utilisé dans le domaine du jeu vidéo~\cite{ECSfaq}.
+
+  Ce paradigme repose sur une organisation du code en entités, auxquelles sont attachés différents composants décrivant leurs propriétés et leur état.
+  Le comportement de ces entités est ensuite défini indépendamment de leurs données, au moyen de systèmes chargés de lire et de modifier les données des composants.
+
+  L'un des principaux objectifs de cette architecture est de séparer les données de la logique qui les manipule, contrairement à une approche
+  purement orientée objet dans laquelle ces deux aspects sont généralement regroupés à l'intérieur d'une même classe.
+  Cette séparation est censée favoriser la réutilisation du code et la modularité, en permettant de construire des entités à partir de composants
+  indépendants plutôt que de définir une classe spécifique pour chaque type d'objet nécessaire au jeu.
+
+\subsection{Entités}
+  Dans un ECS, chaque objet ou entité est représenté par un identifiant unique.
+  Cette approche est différente de celle d'un framework Entité-Composant (EC) comme Unity où chaque entité est une instance d'une classe contenant
+  l'ensemble de ses composants~\cite{ECwiki}.
+  Ici, chaque objet représente une entrée dans un registre de composants et c'est ce registre qui permet d'accéder aux données qui composent chaque entité.
+  
+  Ce même registre permet par la suite d'itérer sur chaque entité possédant certains composants de manière plus efficace qu'une approche orientée objet
+  nécessitant l'utilisation d'héritage~\cite{ECSperfComp}.
+
+  La figure~\ref{fig:EC_vs_ECS} illustre la différence entre un ECS et un EC.
+
+  \begin{figure}[!htb]
+  \centering
+  \begin{subfigure}{.5\textwidth}
+    \centering
+    \includegraphics[width=.75\linewidth]{img/EC}
+    \caption{Organisation d'un EC}
+  \end{subfigure}%
+  \begin{subfigure}{.5\textwidth}
+    \centering
+    \includegraphics[width=.75\linewidth]{img/ECS}
+    \caption{Organisation d'un ECS}
+  \end{subfigure}
+  \caption{Différence entre un EC et un ECS}\label{fig:EC_vs_ECS}
+  \end{figure}
+
+\subsection{Composants}
+  Les composants représentent les données attachées à chaque entité. Ces données peuvent être de n'importe quelle forme (position, couleur, points de vie,
+  géométrie, \dots) et peuvent être ajoutés ou retirés de chaque entité à n'importe quel moment.
+
+  Ces composants ne sont en revanche pas responsables de l'utilisation de leurs données. Par exemple, un composant représentant un texte sur une entité n'est
+  pas responsable de l'affichage de ce texte, c'est un système indépendant qui réalisera cette tâche. C'est la différence majeure entre un ECS et un EC où
+  chaque composant dispose des méthodes permettant d'utiliser les données.
+
+\subsection{Systèmes}\label{sec:ECS:system}
+  Les systèmes sont le cœur du code. Ce sont eux qui lisent et utilisent les données attachées à chaque entité afin de rendre la scène dynamique.
+  Ces systèmes peuvent être implémentés de n'importe quelle façon (fonctions, classes, \dots) et ne sont que des morceaux de codes qui parcourent le registre
+  pour effectuer des opérations sur les composants. Par exemple si la scène comprend des objets avec des positions et des vitesses, on peut imaginer implémentér
+  un système qui parcoure tous ces objets et applique leur vitesse à leur position\footnote{Cet exemple est celui présenté par la quasi-totalité des documentations
+  d'ECS, mais il est le plus parlant}.
+
+\subsection{ENTT}
+  Plutôt que d'implémenter notre propre ECS (ce qui réduirait le temps disponible dédié aux autres fonctionnalités du projet), nous avons décidé d'utiliser la librairie
+  ENTT~\cite{ENTTgit}. Cette implémentation orientée vers les performances contient l'ensemble des fonctionnalités nécessaires au projet et a déjà fait ses preuves
+  dans de nombreux logiciels comme \emph{Minecraft} par Mojang ou \emph{Diablo II: Resurrected} par Blizzard.
+
+  Cette implémentation permet l'utilisation d'une classe \code{entt\:\:registry} permettant la création d'entités (en générant un nouvel identifiant), l'ajout et
+  retrait de composants sur des entités ainsi que l'itération sur les entités présentant n'importe quelle combinaison de composants.
+
+\subsection{Conventions d'implémentation pour le projet}
+  Afin de garder un code consistant et de limiter les erreurs, chaque système sera implémenté sous la forme d'une classe stockant une référence vers
+  le registre de la scène, ainsi que les éventuels paramètres nécessaires à son fonctionnement.
+  Cette organisation permet à chaque système d'accéder aux entités et aux composants qu'il doit traiter, sans avoir à transmettre le registre à chaque appel.
+
+  Les composants seront implémentés sous la forme de classes dont l'ensemble des attributs seront privés.
+  Ce choix permet de contrôler les modifications apportées aux données et d'éviter qu'un système ne puisse modifier arbitrairement les composants dont il
+  n'est pas responsable. Pour permettre aux systèmes autorisés de modifier ces valeurs privées, chacun d'entre eux sera explicitement marqué comme classe
+  amie (\emph{friend}) du composant.
+
+  Comme discuté dans la section~\ref{sec:ECS:system}, chaque composant ne possède aucune logique implémentée dans sa classe. Leurs seules méthodes seront donc
+  des accesseurs (\emph{getters}) publiques ainsi qu'une méthode dédiée à l'affichage dans la console.
+  Cette dernière a pour but de faciliter le débogage en permettant d'inspecter les valeurs des composants lors de l'exécution du programme.
+
+  Cette organisation permet ainsi de mieux contrôler les modifications apportées aux composants,
+  tout en séparant clairement les données de la logique qui les manipule.

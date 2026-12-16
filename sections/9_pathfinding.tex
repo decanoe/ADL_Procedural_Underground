@@ -1,0 +1,77 @@
+% =========================
+%            Louna
+% =========================
+\section{Pathfinding}
+
+Des personnages non joueurs volants seront présents dans le jeu. Chaque personnage aura pour rôle de se déplacer dans la grotte, vers un point choisi aléatoirement. Quand ce point est atteint, un nouveau point est calculé.\newline
+Pour permettre un déplacement sans que le personnage n’essaie de passer à travers un mur de la grotte, il est nécessaire d’implémenter un algorithme de pathfinding.\newline
+Dans le cadre de ce projet, l’algorithme choisi est A*.
+
+\subsection{Fonctionnement d'A*} 
+
+L'algorithme A* est une fusion de deux autres algorithmes de pathfinding: l’algorithme de Djikstra, et l’algorithme de Best-first glouton.\newline
+Considérons un graphe de nœuds, dont le nœud A est le point de départ du personnage, et le nœud B son point d’arrivée.
+
+\subsubsection{L'algorithme de Djikstra}
+
+L’algorithme de Djikstra ajoute à chaque nœud du graphe un coût. Plus ce coût est haut, plus le nœud est à éviter, comme si il s’agissait d’un terrain difficile à arpenter.\newline
+L’algorithme part de A, et explore ses voisins.
+Pour un nœud actuel n, il met chacun de ses voisins dans une file de priorité, dont la priorité correspond au coût de la case du voisin plus la priorité de n (la somme de tous les coûts précédents). Chaque voisin se voit également attribué le nœud n en tant que parent.\newline
+
+L’algorithme itère ensuite sur le nœud avec la priorité la plus basse dans la file de priorité, reprenant les mêmes étapes. Il s’arrête quand B est atteint, et retrace le chemin récursivement à partir du parent de B, jusqu’à ce que le parent du nœud actuel soit A.\newline
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/pathfinding/Djikstra}
+        \caption{Priorité des nœuds}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/pathfinding/Djikstra_parents}
+        \caption{Parents des nœuds}
+    \end{subfigure}
+    \caption{L'algorithme de Djikstra \cite{site_ressource_pathfinding}}
+\end{figure}
+
+Ainsi, l’algorithme de Djikstra s’étend dans toutes les directions de manière uniforme, ce qui assure que le premier chemin trouvé est le plus direct, car tous les chemins «avancent» à la même vitesse.
+Cependant, s’étendre dans toutes les directions rend le calcul de Djikstra particulièrement lent, car tous les chemins sont calculés en même temps, dont une immense majorité de chemins inutiles.
+
+\subsubsection{L'algorithme Best-first glouton}
+
+L’algorithme de Best-first glouton, quand à lui, ressemble à l’algorithme de Djikstra avec quelques différences.
+Contrairement à Djikstra, il ne prend pas en compte de coûts. Lors de l’exploration des voisins de n, la priorité est calculée en fonction de la distance entre le voisin et B. 
+Cela assure que les voisins en direction de B sont explorés en priorité, réduisant ainsi grandement le temps d’exploration si il n’y a pas d’obstacles.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/pathfinding/djisktra_vs_best-first_speed}
+\caption{Comparaison de vitesse entre Djikstra et Best-first}
+\end{figure}
+
+Cependant, en cas d’obstacles, l’algorithme continue naïvement dans la direction de B jusqu’à heurter un mur, retournant un chemin moins direct.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/pathfinding/djisktra_vs_best-first_efficiency}
+\caption{Comparaison des résultats de Djikstra et de Best-first}
+\end{figure}
+
+\newpage
+
+\subsubsection{A*, le meilleur des deux mondes}
+
+L’algorithme A* est donc une fusion de Djikstra et de Best-first glouton, permettant de profiter des points forts des deux en réduisant leurs points faibles.
+La priorité d’un voisin est ainsi calculée par la somme du coût de sa case, de tous les coûts précédents, et de la distance entre le voisin et B. 	
+Cela permet à l’algorithme de tracer un chemin direct si il n’y a pas d’obstacles, et de calculer plusieurs chemins possibles jusqu’à trouver le bon si il y en a.
+Le temps de calcul est donc grandement réduit par rapport à Djikstra, mais un chemin optimal est quand même retourné.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/pathfinding/djisktra_vs_best-first_vs_astar}
+\caption{Comparaison des résultats de Djikstra, Best-first et A*}
+\end{figure}
+
+\subsection{Implémentation d'A* dans le projet}
