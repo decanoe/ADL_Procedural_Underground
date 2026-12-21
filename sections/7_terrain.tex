@@ -3,19 +3,242 @@
 % =========================
 \clearpage
 \section{Terrain}\label{sec:terrain}
-\todoNDC{Description}
+La boucle de jeu de ce projet se déroule dans un environnement souterrain composé de tunnels et de salles\footnote{Grandes cavités souterraines.} à travers lesquelles
+le joueur se déplace. Afin de permettre une exploration illimitée, ce terrain sera infini et généré à la volée et le joueur pourra le modifier pour créer ses
+propres tunnels et plateformes.
 
 \subsection{Représentation en mémoire}
-  \todoNDC{Représentation en mémoire}
+  Puisque le terrain est entièrement souterrain, l'utilisation d'une carte de hauteurs, courante en génération procédurale et indiquant pour chaque position
+  sur le plan horizontal la hauteur du terrain à ce point, n'est pas suffisante.
+
+  À la place, le terrain sera représenté sous la forme d'un champ de densité en trois dimensions décrivant pour chaque position dans le monde la densité du
+  terrain en ce point.
+  Ces densités seront comprises dans l'intervalle $\left[-1, 1\right]$ avec des valeurs positives dans les régions ou le terrain est solide et des valeurs
+  négatives dans les régions où le terrain est remplacé par de l'air. La valeur de densité $0$ peut donc être vue comme la surface du terrain et le champ
+  de densités comme une isosurface.
+
+  Ce champ de densité sera discrétisé et stocké dans une grille en trois dimensions. Cette grille sera infinie et ses valeurs seront générées uniquement lorsqu'elles
+  seront lues pour permettre une exploration illimitée du monde (voir section~\fullref{sec:terrain:chunk} et section~\fullref{sec:procedural} pour le stockage de cette
+  grille et la génération des densités).
+  La résolution\footnote{Taille de chaque cellule dans le monde.} de cette grille sera à déterminer lors du projet en fonction de la taille du joueur et de
+  la résolution du maillage voulue.
 
 \subsection{Génération du maillage}
-  \todoNDC{Génération du maillage}
+  Pour pouvoir afficher cette grille de densités, ainsi que pour pouvoir réaliser des collisions contre le terrain (voir section~\fullref{sec:physics}), un maillage
+  composé de triangles sera créé autour ce celle-ci. Trois approches ont été considérées pour construire ce maillage.
 
-\subsection{Subdivision en chunks}
-  \todoNDC{Subdivision en chunks}
+  \subsubsection{Marching cubes}
+    La première approche étudiée pour réaliser cette tâche est celle des \emph{Marching cubes}~\cite{nvidiaMarchingCubes}.
+    Cet algorithme permet d'approcher une isosurface en créant un maillage composé de triangles générés dans une grille dont les sommets des cellules
+    stockent une valeur de densité.
+
+    Pour faire cela, chaque cellule $(x, y, z)$ de la grille est représentée par une liste de valeurs
+    \[{\left(d_{i,j,k}\right)}_{(i,j,k) \in {\{0,1\}}^3}
+    \qquad \text{avec} \qquad
+    d_{i,j,k} = \begin{cases}
+      0 & \text{si $f(x+i, y+j, z+k) < 0$}\\
+      1 & \text{sinon}
+    \end{cases}\]
+    où $f\colon \mathbb{R}^3 \rightarrow \left[-1, 1\right]$ est fonction de densité de l'isosurface.
+    La figure~\ref{fig:marchingCubeIndices} illustre la représentation des densités aux coins d'une cellule.
+
+    \begin{figure}[!htb]
+      \centering
+      \begin{tikzpicture}[scale=2.5]
+        % Define coordinates for the 8 vertices
+        \coordinate (v1) at (0,0,1);
+        \coordinate (v2) at (1,0,1);
+        \coordinate (v3) at (1,1,1);
+        \coordinate (v4) at (0,1,1);
+        \coordinate (v5) at (0,0,0);
+        \coordinate (v6) at (1,0,0);
+        \coordinate (v7) at (1,1,0);
+        \coordinate (v8) at (0,1,0);
+
+        % Draw visible edges
+        \draw[thick] (v1) -- (v2) -- (v3) -- (v4) -- cycle; % Front face
+        \draw[thick] (v2) -- (v6) -- (v7) -- (v3);          % Right face
+        \draw[thick] (v4) -- (v8) -- (v7);                   % Top face
+
+        % Draw hidden edges as dashed lines
+        \draw[dashed, gray] (v1) -- (v5) -- (v6);
+        \draw[dashed, gray] (v5) -- (v8);
+
+        % Add subscript index labels to vertices
+        \node[below left]  at (v1) {$d_{(0,0,1)}$};
+        \node[below right] at (v2) {$d_{(1,0,1)}$};
+        \node[above left]  at (v3) {$d_{(1,1,1)}$};
+        \node[above left]  at (v4) {$d_{(0,1,1)}$};
+        \node[above right] at (v5) {$d_{(0,0,0)}$};
+        \node[below right] at (v6) {$d_{(1,0,0)}$};
+        \node[above right] at (v7) {$d_{(1,1,0)}$};
+        \node[above left]  at (v8) {$d_{(0,1,0)}$};
+      \end{tikzpicture}
+      \caption{Représentation d'une cellule pour l'algorithme des marching cubes}\label{fig:marchingCubeIndices}
+    \end{figure}
+
+    L'algorithme consiste à créer les faces du maillage comprises dans chaque cellule en fonction de ces valeurs. Il existe 256 configurations
+    différentes de triangles, une pour chaque combinaison de valeurs $d_{i,j,k}$ ($2^8 = 256$), qui peuvent se résumer par symétrie et rotation en 15
+    configurations (voir figure~\ref{fig:marchingCubeConfig}). Les 256 configurations peuvent être stockées dans une table de correspondance dont l'indice
+    peut être construit à l'aide d'une chaine de bits correspondant aux valeurs des sommets du cube (par exemple, si seuls les deux premiers sommets de la
+    cellule ont une densité supérieure à $0$, l'indice dans la table sera $11000000 = 192$).
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.95\linewidth]{img/terrain/MarchingCubes}
+      \caption{Les 15 configurations possibles de polygones (les points oranges sont de densité positive)}\label{fig:marchingCubeConfig}
+      \source{Jmtrivial — GPL, \url{commons.wikimedia.org/wiki/Special:Redirect/page/1282165}}
+    \end{figure}
+
+    Pour reconstruire les faces nécessaires pour la combinaison de sommets, on fait correspondre à chaque arête du cube un indice (voir figure~\ref{fig:marchingCubeEdges})
+    et chaque configuration dans la table de correspondance indique quelles arêtes relier pour créer les faces (chaque point étant créé au centre de l'arête).
+
+    \begin{figure}[!htb]
+      \centering
+      \begin{tikzpicture}[scale=2.5]
+        % Define coordinates for the 8 vertices
+        \coordinate (v1) at (0,0,1);
+        \coordinate (v2) at (1,0,1);
+        \coordinate (v3) at (1,1,1);
+        \coordinate (v4) at (0,1,1);
+        \coordinate (v5) at (0,0,0);
+        \coordinate (v6) at (1,0,0);
+        \coordinate (v7) at (1,1,0);
+        \coordinate (v8) at (0,1,0);
+
+        % Draw bottom edges
+        \draw[green!50!black, dashed] (v1) -- (v5) -- (v6);
+        \draw[green!50!black, thick]  (v1) -- (v2) -- (v6);
+        \node[green!50!black, below right] at (0,0,.5) {$0$};
+        \node[green!50!black, below left]  at (.5,0,1) {$1$};
+        \node[green!50!black, below right] at (1,0,.5) {$2$};
+        \node[green!50!black, below left]  at (.5,0,0) {$3$};
+
+        % Draw top edges
+        \draw[blue, thick]   (v4) -- (v3) -- (v7) -- (v8) -- cycle;
+        \node[blue, above left]  at (0,1,.5) {$4$};
+        \node[blue, above right] at (.5,1,1) {$5$};
+        \node[blue, above left]  at (1,1,.5) {$6$};
+        \node[blue, above right] at (.5,1,0) {$7$};
+        
+        % Draw vertical edges
+        \draw[red, thick]    (v1) -- (v4);
+        \draw[red, thick]    (v2) -- (v3);
+        \draw[red, thick]    (v6) -- (v7);
+        \draw[red, dashed]   (v5) -- (v8);
+        \node[red, below left]  at (0,.5,0) {$8$};
+        \node[red, below left]  at (0,.5,1) {$9$};
+        \node[red, above right] at (1,.5,1) {$10$};
+        \node[red, above right] at (1,.5,0) {$11$};
+
+      \end{tikzpicture}
+      \caption{Indices des arêtes de chaque cellule}\label{fig:marchingCubeEdges}
+    \end{figure}
+
+    Pour rendre le maillage plus lisse et mieux approcher l'isosurface, il est possible de changer la position à laquelle les points du maillage sont créés sur
+    les arêtes. Au lieu de placer le nouveau sommet au centre de l'arête, on peut réaliser une interpolation linéaire basée sur les densités aux extrémités de
+    l'arête afin de placer le point à l'endroit où la densité $0$ serait (si la fonction était linéaire, ce qui est une bonne approximation si les cellules sont
+    assez petites). On peut calculer cette position via le calcul suivant :
+    \[p = p_0 * \frac{d_1}{d_1 - d_0} + p_2 * \frac{d_0}{d_0 - d_1}\]
+    où $p_i$ est la position de l'extrémité $i$ de l'arête et $d_i$ est sa densité. La figure~\ref{fig:marchingSquareInterpolation} montre l'impact de cette interpolation
+    sur le maillage généré.
+
+    \begin{figure}[!htb]
+    \centering
+    \begin{subfigure}{.5\textwidth}
+      \centering
+      \includegraphics[width=.75\linewidth]{img/terrain/marchingSquare}
+      \caption{Marching square sans interpolation}
+    \end{subfigure}%
+    \begin{subfigure}{.5\textwidth}
+      \centering
+      \includegraphics[width=.75\linewidth]{img/terrain/smoothMarchingSquare}
+      \caption{Marching square avec interpolation}
+    \end{subfigure}
+
+    \begin{subfigure}{.5\textwidth}
+      \centering
+      \includegraphics[width=.75\linewidth]{img/terrain/marchingCubes3D}
+      \caption{Marching cubes sans interpolation}
+    \end{subfigure}%
+    \begin{subfigure}{.5\textwidth}
+      \centering
+      \includegraphics[width=.75\linewidth]{img/terrain/smoothMarchingCubes3D}
+      \caption{Marching cubes avec interpolation}
+    \end{subfigure}
+    \caption{Effet de l'interpolation sur le maillage final}\label{fig:marchingSquareInterpolation}
+    \end{figure}
+
+    L'algorithme de base des marching cubes a cependant un problème majeur : certaines de 256 configurations possibles sont ambiguës, ce qui peut mener à un
+    maillage ouvert (avec des trous) si plusieurs cellules adjacentes construisent des faces ne se connectant pas. Bien qu'il existe des moyens de résoudre ces
+    ambiguïtés (comme les marching cubes 33~\cite{marchingCubes33}), puisque Noé De Caestecker (qui aura la charge de l'implémentation du terrain) a déjà implémenté
+    l'algorithme des marching cubes plusieurs fois avant ce projet, une autre approche sera utilisée pour générer le maillage.
+
+    \FloatBarrier
+  
+  \subsubsection{Dual marching cubes}
+    La seconde approche qui a été étudiée est celle du \emph{Dual Contouring}~\cite{dualContouring}.
+    Sans rentrer dans les détails, l'idée principale est de générer un unique sommet par cellule et de relier les sommets entre eux pour créer le maillage.
+    L'algorithme utilise le gradient de la fonction de densité (calculé analytiquement ou par différences finies) afin de déterminer le placement optimal du
+    sommet dans la cellule.
+
+    L'un des principaux avantages de cet algorithme est de permettre l'obtention de coins saillants, impossibles à obtenir avec les marching cubes.
+    Cependant, cet avantage vient avec un coût plus élevé puisque le calcul de la position des sommets est plus couteux que le parcours de la table de
+    correspondance. De plus, le dual contouring nécessite la connaissance du gradient, qui ne peut être qu'estimé dans notre cas puisque le terrain peut être
+    modifié à la volée par le joueur. Cette estimation est aussi limitée par la résolution de la grille de densité.
+
+    Puisque le terrain visé est relativement organique (souterrain composé de tunnels et de chambres), la possibilité d'avoir des arêtes nettes dans le maillage
+    généré ne justifie pas le coût en performance.
+  
+  \subsubsection{Marching tetrahedra}
+    Pour finir, la dernière méthode étudiée (et celle retenue) est celle des \emph{Marching tetrahedra}~\cite{marchingTetrahedra}.
+    L'idée est la même que pour les marching cubes, mais au lieu d'utiliser de créer des faces dans des cubes, les cellules sont découpées en 5 tétraèdres
+    dans lesquels sont créées les faces. Cette approche permet de réduire considérablement le nombre de configurations ($2^4$ au lieu de $2^8$) mais surtout
+    de résoudre les problèmes d'ambiguïté.
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.45\linewidth]{img/terrain/tetrahedra}
+      \caption{Les 5 tétraèdres formants le cube de la cellule}
+    \end{figure}
+
+    Puisque chaque tétraèdre génère ses faces indépendamment des autres, cette approche est hautement parallélisable. Cette parallélisation sera faite
+    à l'aide du GPU et d'un compute shader. Le shader rempliera un buffer avec les triangles générés. Ces triangles seront ensuite lus par le GPU afin de
+    construire le maillage dans une instance de la classe \emph{Mesh} (voir section~\fullref{sec:render:mesh}) pour être utilisé lors du rendu et des collisions.
+
+    Si chaque tétraèdre envoie les 3 positions de chaque face dans le buffer en même temps, il est peu probable que ces positions se retrouvent dans le bon ordre.
+    Pour assurer que les faces lue après la génération soient les bonnes, le buffer ne stockera directement des positions, mais des structures contenant les
+    trois positions de la face.
+
+\subsection{Subdivision en chunks}\label{sec:terrain:chunk}
+  Pour assurer la propriété infinie du terrain sans être contraint d'avoir l'entièreté des données chargées à chaque instant, le terrain sera divisé en morceaux
+  nommés \emph{Chunks}. Ces chunks représenterons sous partie de la grille de donnée ($32x32x32$ par exemple) seront responsables de leur propre maillage.
+
+  Tous les chunks dans un rayon donné du joueur seront chargés en mémoire, mais seuls les chunks visible à l'écran auront leur maillage généré (si un maillage d'un
+  chunk proche a déjà été généré, il restera stocké en mémoire tant que le chunk est proche). La visibilité d'un chunk sera déterminée dans un premier temps par
+  la visibilité de section de grille qu'il représente.
+
+  Pour permettre un meilleur test de visibilité, chaque morceau de terrain stockera un booléen pour chaque face de son cube englobant indiquant pour chacune d'elle
+  si le maillage est ouvert ou non sur cette face. Cette information sera utilisée pour savoir si chaque chunk est caché par un autre, réduisant considérablement
+  le nombre de chunks affichés dans le contexte d'une grotte. Ce type de visibilité sera réalisé en effectuant un flood fill depuis le chunk du joueur vers le
+  chunk testé en ne passant que par des faces ouvertes des chunks.
+
+  La séparation en chunks du terrain présente un nouveau problème : le calcul des normales. Puisque le maillage du terrain total est séparé en plusieurs morceaux,
+  les normales entre ces morceaux doivent coïncider (les positions coïncident déjà par construction).
+  Ce problème est cependant trivial à résoudre dans la mesure où nous aspirons à un style low-poly. Les normales sont donc calculées par face et n'ont donc pas
+  à être continues entre les différents maillages.
 
 \subsection{Modification en temps réel}
-  \todoNDC{Modification en temps réel}
+  Un aspect essentiel du jeu est la modification du terrain. Pour retirer (ou ajouter) de la matière au terrain, un sphere-cast sera d'abord effectué contre les
+  maillages des chunks (voir section~\fullref{???}) pour savoir où affecter le terrain. La densité autour du point d'impact sera ensuite modifiée, puis les chunks
+  affectés verront leur maillage reconstruit. Un sphere-cast sera utilisé plutôt qu'un raycast afin de faciliter la destruction de parties fines du terrain (comme
+  des stalactites) sans avoir à positionner le curseur exactement sur ces parties.
+  \todoNDC{référence vers spherecast}
+
+  Puisque cette opération est susceptible d'être réalisée souvent (à chaque frame par exemple) et d'affecter plusieurs chunks (4 maximum si un coin est modifié),
+  il est important que la génération du maillage soit rapide. C'est pourquoi la taille des chunks ne peut être fixée qu'après l'implémentation réalisée. Si cette
+  taille est trop petite, la parallélisation a peu d'impact et la génération des maillages devient globalement lente. En revanche, si les chunks sont trop gros,
+  une modification du terrain peut entrainer des pics de latence.
 
 \subsection{Intégration dans l'ECS}
   \todoNDC{Intégration dans l'ECS}
@@ -89,7 +312,7 @@ le buffer est ensuite parcouru par le CPU pour recréer et stocker le mesh final
 la gestion des différents cas sera faite en utilisant une lookup table dans le GPU
 on associera à chaque sommet un bit (actif si la densité du sommet est supérieur à 0)
 les 4 bits générés donneront un entier (entre 0 et 15) qui sera utilisé comme indice dans la lookup table
-cette table donnera les indices des arretes du thetraèdre à utiliser pour chaque face
+cette table donnera les indices des arêtes du thetraèdre à utiliser pour chaque face
 
 \subsubsection{autres options étudiés}
 \begin{itemize}
