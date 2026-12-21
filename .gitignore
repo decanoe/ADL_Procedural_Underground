@@ -1,7 +1,11 @@
 .vscode
 *.svg
+*.blend
+*.blend1
 *.aux
 *.bbl
+*.bcf
+*.run.xml
 *.blg
 *.log
 *.out

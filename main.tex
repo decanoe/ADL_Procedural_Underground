@@ -15,6 +15,10 @@
 \usepackage[french, onelanguage]{algorithm2e} % Insertion d'algorithmes
 \usepackage{caption}
 \usepackage{subcaption} % Insertion de sous-figures
+\usepackage{placeins} % Insertion de FloatBarrier
+
+\usepackage[style=alphabetic,backend=biber]{biblatex}
+\addbibresource{bibliographie.bib}
 
 \input{newCommands.tex}
 
@@ -80,7 +84,6 @@
 % ==============================================================
 %                            Bibliographie
 % ==============================================================
-\bibliographystyle{alpha}
-\bibliography{bibliographie}
+\printbibliography
 
 \end{document}
