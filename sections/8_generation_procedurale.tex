@@ -11,17 +11,17 @@ en héritant de cette classe \emph{DensityField}, permettant de facilement chang
 une légère perte en performance (qui est négligeable puisque ces méthodes ne seront appelées qu'à la création des chunks).
 
 \subsection{Bruits de densité}
-  Les fonctions les plus importantes pour la création de terrains procéduraux naturels sont les fonctions de bruits. Ces fonctions permettent d'obtenir
+  Les fonctions les plus importantes pour la création de terrains procéduraux naturels sont les fonctions de bruit. Ces fonctions permettent d'obtenir
   des valeurs aléatoires pour chaque position, tout en gardant des transitions naturelles entre ces valeurs. Ce seront la base des calculs de densité.
   
-  Les sections suivantes en présentent quelques-uns.
+  Les sections suivantes en présentent quelques-uns qui seront implémentés dans le projet.
 
   \subsubsection{Bruit de valeur}
     Le bruit de valeur (\cite{valueNoise}) est sans doute le bruit le plus simple (après le bruit blanc).
     Pour calculer ce bruit, on se place dans une grille de même dimension que l'espace du bruit et on associe à chaque sommet de la grille une valeur aléatoire
     (sans aucun lien entre elles).
     Pour récupérer la valeur à un point n'étant pas sur un sommet de la grille, il suffit de trouver la cellule à laquelle appartient cette position et de réaliser
-    une interpolation (linéaire ou non) entre les valeurs de sommets.
+    une interpolation (linéaire ou à l'aide d'une fonction de lissage) entre les valeurs de sommets.
 
     Le résultat est une texture aléatoire dont chaque valeur est similaire aux valeurs voisines. Ce bruit est rapide à calculer, mais présente des artéfacts
     linéaires très visibles. Il a néanmoins l'avantage d'avoir un contrôle complet sur les valeurs finales : si les valeurs aléatoires de départ sont dans l'intervalle
@@ -29,25 +29,132 @@ une légère perte en performance (qui est négligeable puisque ces méthodes ne
 
     \begin{figure}[!htb]
       \centering
-      \includegraphics[width=.45\linewidth]{img/noise/value_noise.png}
+      \includegraphics[width=.3\linewidth]{img/noise/value_noise}
       \caption{Un exemple de résultat de bruit de valeur}
     \end{figure}
     \FloatBarrier
+  
   \subsubsection{Bruit de Perlin}
-    \todoNDC{Bruit de Perlin}
-  \subsubsection{Bruit de Simplex}
-    \todoNDC{Bruit de Simplex}
+    L'un des bruits les plus utilisés est le bruit de Perlin (\cite{perlin1985image} et \cite{perlin2002improving}).
+    Ce bruit est une amélioration du bruit de valeur qui permet notamment de réduire ses artéfacts linéaires.
+
+    Tout comme le bruit de valeur, le bruit de Perlin se calcule depuis une grille de valeurs aléatoires.
+    Cependant, au lieu d'avoir une valeur par sommet, on associe aux sommets de la grille un vecteur unitaire aléatoire (appelé gradient).
+
+    Pour récupérer la valeur en un point quelconque, au lieu d'interpoler les valeurs de la grille, on calcule pour chacun des sommets voisins, le produit
+    scalaire entre son gradient et le vecteur reliant ce sommet au point considéré. Ce sont ces produits scalaires qui sont ensuite interpolés afin d'obtenir
+    la valeur du bruit.
+
+    Le résultat est une texture aléatoire continue et relativement lisse, possédant moins d'artéfacts linéaires que le bruit de valeur.
+    Ce bruit reste relativement rapide à calculer et permet de générer des motifs naturels.
+    Cependant, contrairement au bruit de valeur, les valeurs de sortie ne couvrent pas directement l'intervalle $\left[-1;1\right]$.
+    Il est donc nécessaire d'appliquer un facteur de normalisation pour obtenir une plage de valeurs souhaitée.
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.3\linewidth]{img/noise/perlin_noise}
+      \caption{Un exemple de résultat de bruit de Perlin}
+    \end{figure}
+    \FloatBarrier
+  
+  \subsubsection{Bruit de simplexe}
+    Le bruit de simplexe (\cite{simplexNoise}) est une évolution du bruit de Perlin. Ses objectifs principaux sont de réduire encore une fois les artéfacts
+    directionnels restants et d'améliorer les performances dans les espaces de dimension supérieure (ce qui n'est pas recherché pour ce projet).
+    Contrairement aux deux bruits précédents, il ne repose pas sur une grille de carrés (ou de cubes), mais sur une décomposition de l'espace en simplexes
+    (c.-à-d. des triangles en 2D ou des tétraèdres en 3D), d'où son nom. Tout comme pour le bruit de Perlin, chaque sommet de ces simplexes a un vecteur
+    aléatoire associé.
+
+    Au lieu de réaliser une interpolation à l'intérieur des simplexes pour combiner les produits scalaires, chaque produit est pondéré par une fonction d'atténuation
+    basée sur la distance entre le sommet et le point. La plupart des implémentations utilisent $a(d) = {\max(0, 0.6 - d^2)}^4$ comme fonction d'atténuation dans le cas
+    en 3 dimensions.
+
+    Le résultat présente généralement moins d'artéfacts directionnels que le bruit de Perlin. L'utilisation de simplexes réduit également le nombre de sommets à prendre en compte pour chaque calcul.
+    Cependant, comme pour le bruit de Perlin, un facteur de normalisation doit être appliqué afin d'obtenir une plage de valeurs souhaitée (généralement 32 en 3 dimensions).
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.3\linewidth]{img/noise/simplex_noise}
+      \caption{Un exemple de résultat de bruit de simplexe}
+    \end{figure}
+    \FloatBarrier
+  
   \subsubsection{Bruit de Voronoï}
-    \todoNDC{Bruit de Voronoï}
+    Pour finir, le dernier bruit implémenté sera le bruit de Voronoï (\cite{voronoiNoise}).
+
+    Tout comme les deux premiers bruits, le bruit de Voronoï se place dans une grille de carrés (ou de cubes), mais contrairement aux deux autres, aucune valeur
+    n'est associée aux sommets. À la place, une position est choisie aléatoirement dans chaque cellule. Ces positions sont appelées des sites. Au moment d'échantillonner
+    le bruit à une position donnée, on regarde la cellule comprenant la position ainsi que les cellules adjacentes afin de déterminer le site le plus proche.
+    La valeur du bruit est alors définie comme la distance à ce site.
+
+    Le résultat de ce bruit est une texture présentant des taches distribuées uniformément dans l'espace.
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.3\linewidth]{img/noise/voronoi_noise}
+      \caption{Un exemple de résultat de bruit de Voronoï}
+    \end{figure}
+    \FloatBarrier
 
 \subsection{Modificateurs de bruits}
-  \todoNDC{Modificateurs de bruits}
+  Bien que les bruits de base soient plus complexes que des simples valeurs aléatoires, ils ne suffisent pas à créer un terrain visuellement intéressant.
+  Pour les améliorer, il est possible de réaliser toutes sortes d'opérations sur eux. Certaines d'entre elles sont décrites dans les sections suivantes.
+  Chacun de ces modificateurs seront implémentés comme des classes filles de \emph{DensityField} prenant en paramètre de constructeur l'instance de
+  \emph{DensityField} sur laquelle appliquer la modification.
+
+  \subsubsection{Tunnels}
+    Une opération extrêmement simple mais qui sera très efficace dans notre contexte est de simplement prendre la valeur absolue du bruit.
+    Cela a pour effet de faire passer les valeurs négatives en positif, laissant seulement les valeurs intermédiaires en bas de l'intervalle, créant une
+    texture montrant la ligne de niveau $0$ du bruit d'origine.
+
+    Cette opération sera très utile pour créer des tunnels étroits dans le terrain.
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.3\linewidth]{img/noise/tunnel_noise}
+      \caption{Application de la valeur absolue sur un bruit de simplexe}
+    \end{figure}
+    \FloatBarrier
+  
   \subsubsection{Mouvement brownien fractionnaire}
-    \todoNDC{Mouvement brownien fractionnaire}
+    Pour créer plus de détail dans les bruits sans changer leur fréquence initiale, il est possible d'additionner plusieurs fréquences différentes pondérées par
+    des facteurs d'amplitudes de plus en plus petits. L'une des approches est le mouvement brownien fractionnaire (ou FBM).
+
+    L'approche est la suivante. On commence avec une fréquence et une amplitude donnée. À chaque étape, on échantillonne le bruit avec la fréquence et l'amplitude
+    courante, puis on multiplie la fréquence par une constante et on divise l'amplitude par une autre. On continue ainsi un certain nombre de fois, en sommant
+    toutes les valeurs.
+    
+    Des paramètres souvent utilisés sont une multiplication par 2 de la fréquence et une division par 2 de l'amplitude à chaque étape. Bien que ces valeurs ne
+    soient pas les seules à produire des bons résultats, les formes produises sont similaires à des cartes de hauteur réelles, donnant un résultat particulièrement
+    réaliste.
+    
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.3\linewidth]{img/noise/fbm_noise}
+      \caption{Mouvement brownien fractionnaire appliqué à du bruit de Perlin avec les paramètres discutés}
+    \end{figure}
+    \FloatBarrier
+  
   \subsubsection{Distorsion}
-    \todoNDC{Distorsion}
+    Au lieu d'échantillonner le bruit à une position donnée, il est aussi possible de transformer la position à l'aide d'une translation aléatoire.
+    On peut par exemple utiliser la position donnée pour construire un vecteur à l'aide d'un bruit donné, puis décaler cette position grâce à ce vecteur
+    avant d'évaluer le bruit final.
+
+    En fonction de l'amplitude du bruit de décalage, le résultat est une texture de bruit plus ou moins ondulée.
+    
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.3\linewidth]{img/noise/distortion_noise}
+      \caption{Distorsion appliquée à du bruit de Perlin}
+    \end{figure}
+    \FloatBarrier
+  
   \subsubsection{Gradient}
-    \todoNDC{Gradient}
+    Pour finir, il est possible d'utiliser le gradient d'un bruit donné, soit pour réaliser une distorsion, soit en tant que facteur d'un autre bruit.
+    Cela permet entre autres, sur une carte de hauteur, de rajouter du bruit dans les régions abruptes du terrain tout en gardant les régions horizontales lisses.
 
 \subsection{Combinaison de bruits}
-  \todoNDC{Combinaison de bruits}
+  Pour finir, les bruits (modifiés ou non) peuvent être combinés de multiples façons. Ils peuvent être multipliés, permettant d'utiliser un bruit comme masque d'un
+  second bruit. Ils peuvent aussi être additionnés afin d'ajouter des caractéristiques à un bruit.
+
+  Ces opérations seront encore une fois réalisées à l'aide de classes filles de \emph{DensityField} prenant en paramètre deux instances différentes et évaluant
+  chacune d'entre elles avant de combiner les deux résultats à chaque appel de la fonction d'évaluation.
