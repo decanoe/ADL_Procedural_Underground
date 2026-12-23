@@ -4,11 +4,16 @@
 \section{physics}\label{sec:physics}
 %\section{Collision system}
 
-
 \subsection{formule intesection sphere triangle}
 
-si \ref{sec:collision:p_from_t} plane is \ref{sec:collision:s_inter_p} intersecting and the \ref{sec:collision:proj_s_p} projected point is in the \ref{sec:collision:p_in_t} triangle the colision is hapening and the vector to resolve it (used to push the colider) need to be calculated from \ref{sec:collision:proj_s_p} the nearest point on the triangle from the sphere
+% si \ref{sec:collision:p_from_t} plane is \ref{sec:collision:s_inter_p} intersecting and the \ref{sec:collision:proj_s_p} projected point is in the \ref{sec:collision:p_in_t} triangle the colision is hapening and the vector to resolve it (used to push the colider) need to be calculated from \ref{sec:collision:proj_s_p} the nearest point on the triangle from the sphere
+\todoEV{verify calcul, cast le point dans le triangle ne fonctione pas :(
 
+    comprendre et expliquer cet algo: ($triangle T = Point, vec_1, vec_2$)
+    \href{https://www.geometrictools.com/Documentation/DistancePoint3Triangle3.pdf}{new algo}}
+
+
+\todoEV{trouver algo sphere casting \href{https://www.geometrictools.com/Documentation/IntersectionMovingSphereTriangle.pdf}{gros papier de sphere casting}}
 \subsubsection{plan from triangle}
 \label{sec:collision:p_from_t}
 triangle: $\{P_1(d, e, f), P_2(i, j, k), P_3(l, m, n)$
@@ -36,9 +41,9 @@ $d<r: intesection$
 
 \subsubsection{projection center of sphere on plan}
 \label{sec:collision:proj_s_p}
-$t=\frac{Ad-Ax_0+Be-By_0+Cf-Cz_0}{A^2+B^2+C^2}$
 
-$P_{proj} = (x_0+ta,y_0+tb,z_0+tc) $
+$$t=\frac{Ad-Ax_0+Be-By_0+Cf-Cz_0}{A^2+B^2+C^2}$$
+$$P_{proj} = (x_0+ta,y_0+tb,z_0+tc) $$
 
 \subsubsection{point inside triangle}
 \label{sec:collision:p_in_t}
@@ -66,22 +71,455 @@ bool PointInTriangle (fPoint pt, fPoint v1, fPoint v2, fPoint v3)
 \end{verbatim}
 $PointInTriangle(P(x_0, y_0, z_0), P_1, P_1, P_3)$
 
+\subsubsection{intesection triangle - circle}
+\label{sec:collision:t_in_c}
+premierement exlure les cas triviaux: pour chaque point du triangle $|P_t-P_c|<R_s$
+sinon tester chaque edge du triangle\ref{sec:collision:l_in_c}.
+
+\subsubsection{intersection ligne - circle}
+\label{sec:collision:l_in_c}
+
+$det = r^2*d_r^2-D^2$
+
+\subsubsection{algo distance triangle sphere}
+% si qq fait sens de ceci inquiter vous et verifier qu'ielle ne pratique pas de magie noir
+\todoEV{formater ou retirer pour expliquer l'algo}
+\begin{verbatim}
+
+float dist_sphere_triagle_exemple(point p_0, vec v0: p_0->p1, vec v1: p_0->p_2)
+
+    a = dot(v0, v0)
+    b = dot(v0, v1)
+    c = dot(v1, v1)
+    d = dot(p_0, v0)
+    e = dot(p_0, v1)
+
+    s = b * e - c * d;
+    t = b * d - a * e;
+    det = a * c - b * b ;
+    if ( s + t <= det )
+    {
+        if ( s < 0 )
+        {
+            if ( t < 0 )
+            {
+                region 4
+            }
+            else
+            {
+                region 3
+            }
+        }
+        else if ( t < 0 )
+        {
+            region 5
+        }
+        else
+        {
+            region 0
+        }
+    }
+    else
+        {
+        if ( s < 0 )
+        {
+            region 2
+        }
+        else if ( t < 0 )
+        {
+            region 6
+        }
+        else
+        {
+            region 1
+        }
+    }
+
+region 0:
+    s /= det ;
+    t /= det ;
+
+region 1:
+    numer = ( c + e ) - ( b + d ) ;
+    if ( numer <= 0 )
+    {
+        s = 0;
+    }
+    else
+    {
+        denom = a - 2 * b + c ;
+        if ( numer >= denom )
+        {
+            s = 1;
+        }
+        else
+        {
+            s = numer / denom ;
+        }
+    }
+    t = 1 - s;
+
+region 2:
+    tmp0 = b + d ;
+    tmp1 = c + e ;
+    if ( tmp1 > tmp0 ) // minimum on e d g e s + t = 1 w i t h s > 0
+    {
+        numer = tmp1 - tmp0 ;
+        denom = a - 2 * b + c ;
+        if ( numer >= denom )
+        {
+            s = 1;
+        }
+        else
+        {
+            s = numer / denom ;
+        }
+        t = 1 - s;
+    }
+    else
+    {
+        s = 0;
+        if ( tmp1 <= 0 )
+        {
+            t = 1;
+        }
+        else if ( e >= 0 )
+        {
+            t = 0;
+        }
+        else
+        {
+            t = -e / c ;
+        }
+    }
+
+region 3:
+    s = 0;
+    if ( e >= 0 )
+    {
+        t = 0;
+    }
+    else if ( -e >= c )
+    {
+        t = 1;
+    }
+    else
+    {
+        t = -e / c ;
+    }
+
+region 4:
+    if ( d < 0 )
+    {
+        t = 0;
+        if ( -d >= a )
+        {
+            s = 1;
+        }
+        else
+        {
+            s = -d / a ;
+        }
+    }
+    else
+    {
+        s = 0;
+        if ( e >= 0 )
+        {
+        t = 0;
+        }
+        else if ( -e >= c )
+        {
+            t = 1;
+        }
+        else
+        {
+            t = -e / c ;
+        }
+    }
+
+region 5:
+    t = 0;
+    if ( d >= 0 )
+    {
+        s = 0;
+    }
+    else if ( -d >= a )
+    {
+        s = 1;
+    }
+    else
+    {
+        s = -d / a ;
+    }
+
+region 6:
+    tmp0 = b + e ;
+    tmp1 = a + d ;
+    if ( tmp1 > tmp0 )
+    {
+        numer = tmp1 - tmp0 ;
+        denom = a - 2 * b + c ;
+        if ( numer >= denom )
+        {
+            t = 1;
+        }
+        else
+        {
+            t = numer / denom ;
+        }
+        s = 1 - t;
+    }
+    else
+    {
+        t = 0;
+        if ( tmp1 <= 0 )
+        {
+            s = 1;
+        }
+        else if ( d >= 0 )
+        {
+            s = 0;
+        }
+        else
+        {
+            s = -d / a ;
+        }
+    }
+\end{verbatim}~\cite{sphere_triangle_distance}
+
+
+\subsubsection{sphere casting collide triangle}
+\todoEV{un peut de nettoyage ici aussi}
+\begin{verbatim}
+struct Sphere
+{
+    Vector3 C;
+    Real r ;
+    Real rsqr ;
+} ;
+
+struct Triangle
+{
+    Vector3 P [ 3 ] ;
+
+    // precomputed additional value
+    Vector3 E [ 3 ] ;
+    Real sqrLenE [ 3 ] ;
+    Vector3 U;
+    V e c t o r 3 ExU [ 3 ] ;
+};
+enum IntersectionType
+{
+    OVERLAP,
+    CONTACT
+    NO CONTACT
+};
+
+IntersectionType FindIntersection(Sphere sphere, Vector3 sphereVelocity,
+    Triangle tri, Vector3 triangleVelocity, Real& contactTime, Vector3& contactPoint)
+{
+    // Test for initial overlap or contact.
+    Vector3 closestTrianglePoint;
+    Real sqrDistance = ComputeSquaredDistance(sphere.C, tri, closestTrianglePoint);
+    if (sqrDistance <= sphere.rsqr)
+    {
+        contactTime = 0;
+        contactPoint = closestTrianglePoint;
+        return (sqrDistance < sphere.rsqr ? OVERLAP : CONTACT);
+    }
+
+    // To get here, the sphere and tri are initially separated.
+    // Compute the velocity of the sphere relative to the tri.
+    Vector3 V = sphereVelocity - triangleVelocity;
+    Real sqrLenV = Dot(V, V);
+    if (sqrLenV == 0)
+    {
+        // The sphere and tri are separated and the sphere is not
+        // moving relative to the tri, so there is no contact.
+        contactTime = 0;             // invalid
+        contactPoint = { 0, 0, 0 };  // invalid
+        return NO CONTACT;
+    }
+
+    // NOTE: If the triangle precomputed quantities are not provided in the
+    // Triangle data structure, they can be computed here for use by the
+    // remainder of the query.
+
+    // Compute the vectors from the tri vertices to the sphere center.
+    Vector3 Delta[3];
+    for (int i = 0; i < 3; ++i)
+    {
+        Delta[i] = sphere.C - tri.P[i];
+    }
+
+    // Determine where the sphere center is located relative to the
+    // planes of the tri offset faces of the sphere-swept volume.
+    Real dotUDelta0 = Dot(tri.U, Delta[0]);
+    if (dotUDelta0 >= sphere.r)
+    {
+        // The sphere is on the positive side of Dot(U, X-C) = r. If
+        // the sphere will contact the sphere-swept volume at a
+        // triangular face, it can do so only on the face of the
+        // aforementioned plane.
+        Real dotUV = Dot(tri.U, V);
+        if (dotUV >= 0)
+        {
+            // The sphere is moving away from, or parallel to, the
+            // plane of the tri, so there is no contact.
+            contactTime = 0;             // invalid
+            contactPoint = { 0, 0, 0 };  // invalid
+            return NO CONTACT;
+        }
+
+        Real tbar = (sphere.r - dotUDelta0) / dotUV;
+        if (Dot(tri.ExU[0], Delta[0]) + Dot(tri.ExU[0], V) * tbar <= 0 and
+            Dot(tri.ExU[1], Delta[1]) + Dot(tri.ExU[1], V) * tbar <= 0 and
+            Dot(tri.ExU[2], Delta[2]) + Dot(tri.ExU[2], V) * tbar <= 0)
+        {
+            contactTime = tbar;
+            contactPoint = sphere.C + tbar * sphereVelocity;
+            return CONTACT;
+        }
+    }
+    else if (dotUDelta0 <= -sphere.r)
+    {
+        // The sphere is on the negative side of the tri. If the sphere
+        // will contact the sphere-swept volume at a triangular face,
+        // it can do so only on the face of the aforementioned plane.
+        Real dotUV = Dot(tri.U, V);
+        if (dotUV <= 0)
+        {
+            // The sphere is moving away from, or parallel to, the
+            // plane of the tri, so there is no contact.
+            contactTime = 0;             // invalid
+            contactPoint = { 0, 0, 0 };  // invalid
+            return NO CONTACT;
+        }
+
+        Real tbar = (-sphere.r - dotUDelta0) / dotUV;
+        if (Dot(tri.ExU[0], Delta[0]) + Dot(tri.ExU[0], V) * tbar <= 0 and
+            Dot(tri.ExU[1], Delta[1]) + Dot(tri.ExU[1], V) * tbar <= 0 and
+            Dot(tri.ExU[2], Delta[2]) + Dot(tri.ExU[2], V) * tbar <= 0)
+        {
+            contactTime = tbar;
+            contactPoint = sphere.C + tbar * sphereVelocity;
+            return CONTACT;
+        }
+    }
+    // else: The ray-sphere-swept-volume contact point (if any) cannot
+    // be on a triangular face of the sphere-swept-volume.
+
+    // The sphere is moving towards the slab between the two planes
+    // of the sphere-swept volume triangular faces. Determine whether
+    // the ray intersects the half cylinders or sphere wedges of the
+    // sphere-swept volume.
+
+    // Test for contact with half cylinders of the sphere-swept volume.
+    // First, precompute some dot products required in the computations.
+    Real del[3], delp[3], nu[3];
+    for (int im1 = 2, i = 0; i < 3; im1 = i++)
+    {
+        del[i] = Dot(tri.E[i], Delta[i]);
+        delp[im1] = Dot(tri.E[im1], Delta[i]);
+        nu[i] = Dot(tri.E[i], V);
+    }
+
+    for (int i = 2, ip1 = 0; ip1 < 3; i = ip1++)
+    {
+        Vector3 hatV = V - tri.E[i] * (nu[i] / tri.sqrLenE[i]);
+        Real sqrLenHatV = Dot(hatV, hatV);
+        if (sqrLenHatV > 0)
+        {
+            Vector3 hatDelta = Delta[i] - tri.E[i] * del[i] / tri.sqrLenE[i];
+            Real alpha = -Dot(hatV, hatDelta);
+            if (alpha >= 0)
+            {
+                Real sqrLenHatDelta = Dot(hatDelta, hatDelta);
+                Real beta = alpha * alpha - sqrLenHatV * (sqrLenHatDelta - sphere.rsqr);
+                if (beta >= 0)
+                {
+                    Real tbar = (alpha - sqrt(beta)) / sqrLenHatV;
+
+                    Real mu = Dot(tri.ExU[i], Delta[i]);
+                    Real omega = Dot(tri.ExU[i], hatV);
+                    if (mu + omega * tbar >= 0)
+                    {
+                        if (del[i] + nu[i] * tbar >= 0)
+                        {
+                            if (delp[i] + nu[i] * tbar <= 0)
+                            {
+                                // The constraints are satisfied, so tbar
+                                // is the time of contact.
+                                contactTime = tbar;
+                                contactPoint = sphere.C + tbar * sphereVelocity;
+                                return CONTACT;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Test for contact with the sphere wedges. We know that |V|^2 > 0
+    // because of a previous early-exit test.
+    for (int im1 = 2, i = 0; i < 3; im1 = i++)
+    {
+        Real alpha = -Dot(V, Delta[i]);
+        if (alpha >= 0)
+        {
+            Real sqrLenDelta = Dot(Delta[i], Delta[i]);
+            Real beta = alpha * alpha - sqrLenV * (sqrLenDelta - sphere.rsqr);
+            if (beta >= 0)
+            {
+                Real tbar = (alpha - sqrt(beta)) / sqrLenV;
+                if (delp[im1] + nu[im1] * tbar >= 0)
+                {
+                    if (del[i] + nu[i] * tbar <= 0)
+                    {
+                        // The constraints are satisfied, so tbar is the
+                        // first time of contact.
+                        contactTime = tbar;
+                        contactPoint = sphere.C + tbar * sphereVelocity;
+                        return CONTACT;
+                    }
+                }
+            }
+        }
+    }
+
+    // The ray does not intersect the sphere-swept volume, so the sphere and
+    // tri do not come into contact.
+    contactTime = 0;             // invalid
+    contactPoint = { 0, 0, 0 };  // invalid
+    return NO CONTACT;
+}
+
+\end{verbatim}~\cite{sphere_casting_onto_triangle_collision}
+
 \subsection{intersection sphere - sphere}
 $distance(S_1, S_2)<R_1+R_2 =$ intersection des sphere.
 
 point a decaler: $P = S_1+normalize(vect(S_1, S_2))*R_1$; 
 direction dans laquel decaler $D = vect(S_2, S_1)$
 
-\subsection{intesection capsule and triangle}
-\href{https://blog.bearcats.nl/capsule-triangle-sweep/}{well explained, need to read later}, 
-\href{https://photodiode.github.io/article/triangle-capsule-intersection.html}{code exemple to examine}
+\subsubsection{sphere casting}
 
-need to be transform to capsule are to sphere with same radius, need to understand the cylinder collison.
-from a sphere and a hauteur, (second sphere = sphere+transfo*hauteur)
+utiliser la projection sur le plan de sphere (inter vec et plane), calcul de colision a cet endroit, si coll se souvenir de coll avec dist(d+t) minimum.
+
+% =========================== Les capsule ne seront pas traiter ==============================
+
+% \subsection{intesection capsule and triangle}
+% \href{https://blog.bearcats.nl/capsule-triangle-sweep/}{well explained, need to read later},
+% \href{https://photodiode.github.io/article/triangle-capsule-intersection.html}{code exemple to examine}
+%
+% need to be transform to capsule are to sphere with same radius, need to understand the cylinder collison.
+% from a sphere and a hauteur, (second sphere = sphere+transfo*hauteur)
 
 \subsection{corecting the colision, discret part}
 \subsubsection{sphere sphere part}
-just $P-normalizeD* | R_1-R_2 |$
+just $P-normalize(D) * | R_1-R_2 |$
 
 \subsubsection{triangle sphere part}
 we need $C(x, y, z), R$ et $P(x, y, z)$ the projection \ref{sec:collision:proj_s_p} of $C$ on the plane made by the triangle.
