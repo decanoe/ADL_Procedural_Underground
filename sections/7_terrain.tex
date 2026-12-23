@@ -223,6 +223,11 @@ propres tunnels et plateformes.
   le nombre de chunks affichés dans le contexte d'une grotte. Ce type de visibilité sera réalisé en effectuant un flood fill depuis le chunk du joueur vers le
   chunk testé en ne passant que par des faces ouvertes des chunks.
 
+  Ces tests de visibilité sont suffisants pour garder un nombre de maillages affichés relativement faibles, mais ce nombre peut exploser si le joueur arrive dans
+  une très grande cavité. Par expérience, c'est une situation qui peut arriver dans \emph{Deep Rock Galactic} et qui peut beaucoup impacter la fluidité du jeu.
+  Pour éviter ce problème, un dernier test basé uniquement sur la distance entre le chunk et le joueur sera effectué, assurant que le nombre de chunks affichés
+  est fini dans toute situation.
+
   La séparation en chunks du terrain présente un nouveau problème : le calcul des normales. Puisque le maillage du terrain total est séparé en plusieurs morceaux,
   les normales entre ces morceaux doivent coïncider (les positions coïncident déjà par construction).
   Ce problème est cependant trivial à résoudre dans la mesure où nous aspirons à un style low-poly. Les normales sont donc calculées par face et n'ont donc pas
@@ -241,110 +246,40 @@ propres tunnels et plateformes.
   une modification du terrain peut entrainer des pics de latence.
 
 \subsection{Intégration dans l'ECS}
-  \todoNDC{Intégration dans l'ECS}
-
   \subsubsection{Entités}
-    \todoNDC{Entités}
+    Comme discuté dans la section~\fullref{sec:scene}, le terrain sera l'une des entités de la scène. Cette entité aura pour fils chacun des chunks
+    du terrain. Cette organisation permet d'avoir un accès rapide à la transformation de l'entièreté du terrain via le parent tout en séparant les
+    différents chunks pour gérer les collisions et la modification de la grotte.
+    
+    Les entités des chunks seront créées au fur et à mesure que le joueur explore la scène et seront détruites si la distance au joueur excède une certaine valeur.
+    Puisque les modifications apportées au terrain ne seront pas enregistrées de façon permanente, la destruction des chunks signifiera aussi leur perte.
+    Ce n'est pas un problème dans la mesure où le joueur explore simplement la grotte et ne fera jamais d'aller-retour trop importants.
+
+    En plus des composants relatifs au terrain, chaque chunk aura un \emph{MeshRendererComponent} ainsi qu'un \emph{MeshColliderComponent}
+    (voir section~\fullref{sec:render:component} et~\fullref{sec:physics:component}) pour permettre l'affichage et les collisions.
+    \todoNDC{Composant de collisions}
 
   \subsubsection{Composants}
-    \todoNDC{Composants}
+    Deux composants seront utilisés pour décrire la scène. Le premier composant \emph{TerrainComposant} permettra surtout à retrouver l'entité de terrain
+    dans la scène. Ce composant ne stockera donc aucune données et un test sera effectué lors de sa création afin de s'assurer qu'une seule entité ne peut être
+    un terrain.
+
+    Le second composant \emph{ChunkComposant} sera attaché à chaque chunk et stockera la position du chunk dans le terrain ainsi que le tableau de densités
+    qui lui est associé. Il contiendra aussi un champ \code{dirty} indiquant si le maillage de l'objet est à jour
 
   \subsubsection{Système}
-    \todoNDC{Système}
+    Les fonctionnalités décrites précédemment seront aussi divisées en deux systèmes \emph{TerrainSystem} et \emph{ChunkSystem} responsables respectivement
+    du terrain dans sa globalité et des fonctionnalités locales aux chunks.
 
+    Le système \emph{TerrainSystem} stockera l'identifiant de l'unique entité terrain ainsi qu'une table de hachage indiquant, pour chaque vecteur de position,
+    l'entité chunk associée. Cela n'est possible que grâce à la limitation a un unique terrain dans la scène, ce qui est suffisant pour la majorité des applications.
 
+    À chaque frame du jeu, ce système de terrain récupèrera la position du joueur afin de réaliser les tests de visibilité pour chaque chunk et créer les nouvelles
+    entités des chunks qui viennent d'apparaitre.
 
+    C'est aussi ce système qui permettra de retirer de la matière à un point arbitraire du terrain. Pour ce faire, le système récupèrera les chunks affectés à
+    l'aide de sa table de hachage et modifiera les densités nécessaires à l'aide du système \emph{ChunkSystem}.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-\iffalse
-
-
-
-
-%region =========================== Représentation du terrain ===========================
-\subsection{Représentation du terrain}
-Grille de densité (tableau en 3 dimensions)
-Pour chaque point dans l'espace, 1 densité dans [-1, 1] avec 0 la surface
-
-Terrain stocké sous forme de densité et non de maillage pour permettre sa modification en temps réel
-
-Par souci de taille (et parce que le terrain peut être infini), le terrain est séparé en plusieurs sections (Chunks)
-ces chunks sont des structures de données dans le terrain, et non des entités propres
-chaque chunk est responsable de sa propre grille de densité et de son maillage
-%endregion
-
-%region =========================== Génération du terrain ===========================
-\subsection{Génération du terrain}
-Génération procédurale
-utilisation de textures de bruit discutées plus loin
-
-la génération se basera sur une unique valeur aléatoire (seed) afin d'avoir des résultats reproductibles
-
-à l'initialisation, seul les chunks proches du point de départ du joueur seront générés
-lorsque le joueur explore plus le terrain, de nouveaux chunks seront générés si besoin
-
-cette génération se fera en parallèle pour chaque point de densité du chunk sur GPU ou CPU (à determiner)
-%endregion
-
-%region =========================== Génération du Maillage ===========================
-\subsection{Génération du Maillage}
-la génération du maillage se fera sur GPU en utilisant la méthode des marching thetraèdres.
-cette methode fonctionne en divisant l'espace en thétraèdres de même taille dont les sommets coincident avec les points de la grille de densité.
-on construit ensuite des faces dans chaque thétraèdre en suivant des règles dépendant des densités des sommets afin de générer le maillage
-chaque thétraèdre peut être concidéré en même temps, permettant une parallélisation de la génération de mesh.
-
-cette génération sera faite via un Compute Shader sur le GPU, chaque coeur recevant 1 thétraèdre et rajoutant les triangles générés dans le buffer de sortie
-le buffer est ensuite parcouru par le CPU pour recréer et stocker le mesh final (ce mesh sera utilisé à la fois pour l'affichage et les collisions)
-
-la gestion des différents cas sera faite en utilisant une lookup table dans le GPU
-on associera à chaque sommet un bit (actif si la densité du sommet est supérieur à 0)
-les 4 bits générés donneront un entier (entre 0 et 15) qui sera utilisé comme indice dans la lookup table
-cette table donnera les indices des arêtes du thetraèdre à utiliser pour chaque face
-
-\subsubsection{autres options étudiés}
-\begin{itemize}
-  \item Marching cubes: similaire aux marching thetraèdres mais utilisant des cubes pour remplir l'espace
-        Peut sependant générer des artéfactes (trous) dans le maillage si des configurations ambiguës sont rencontrées.
-  \item Dual Marching cubes: utilise des cubes comme les Marching cubes mais résoudent le problème d'ambiguité en utilisant
-        le dual de la grille pour placer les sommets des faces générées. Cette méthode donne cependant un maillage plus anguleux avec
-        des coins bien démarqués (et non biseautés comme les deux autres méthodes). Puisqu'un résultat d'apparence naturel est voulu,
-        cette approche est rejetée par critère artistique
-\end{itemize}
-%endregion
-
-%region =========================== Modification du terrain ===========================
-\subsection{Modification du terrain}
-La subdivision du terrain en chunks permettera aussi de modifier le terrain sans devoir regénérer tout le maillage
-lorsqu'une section de terrain est modifiée, seul son maillage est regénéré
-
-la taille de chaque chunk sera donc étudiée pour minimiser le temps de génération du maillage:
-\begin{itemize}
-  \item trop grande et chaque modification du terrain entrainera un freeze
-  \item trop petite et la parallélisation de la génération du maillage sera inéfficace
-\end{itemize}
-%endregion
-
-%region =========================== Intégration du terrain dans la boucle de jeu ===========================
-\subsection{Intégration du terrain dans la boucle de jeu}
-Au lancement d'une nouvelle partie, un nouveau terrain est créé
-Cet "Entitée Terrain" génère une nouvelle grille de densité lors de son initialisation
-A chaque frame, si l'un des chunks à été modifiée, son mesh est régénéré
-A chaque frame, les chunks détéctés comme visibles sont affichés durant la phase de rendu
-
-ECS
-%endregion
-
-\fi
+    Le système \emph{ChunkSystem} permettra la modification de densité de chaque chunk individuellement en indiquant le composant à modifier. Cette modification
+    passera le champ \code{dirty} à vrai pour indiquer que le maillage doit être reconstruit. Pour finir, le système de chunk sera appelé à chaque frame pour
+    recréer les maillages des chunks dont le champ \code{dirty} est mis à vrai.

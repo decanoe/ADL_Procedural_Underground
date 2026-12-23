@@ -1,12 +1,53 @@
 % =========================
 %            Noé
 % =========================
-\clearpage
 \section{Génération procédurale}\label{sec:procedural}
-\todoNDC{Description}
+La section~\fullref{sec:terrain} a décrit le fonctionnement du terrain ainsi que sa représentation en grille de densité. Cette section décrit comment ces
+densités sont créées.
+
+Pour garder une structure simple et non contraignante, le système de terrain utilisera une classe \emph{DensityField} comprenant une méthode
+\code{DensityField::evaluate(Vec3f position)} retournant la valeur de densité à un point donné. Différentes fonctions de densité seront implémentées
+en héritant de cette classe \emph{DensityField}, permettant de facilement changer les fonctions utilisées sans réécrire le code, bien que cela introduise
+une légère perte en performance (qui est négligeable puisque ces méthodes ne seront appelées qu'à la création des chunks).
 
 \subsection{Bruits de densité}
-  \todoNDC{Bruits de densité}
+  Les fonctions les plus importantes pour la création de terrains procéduraux naturels sont les fonctions de bruits. Ces fonctions permettent d'obtenir
+  des valeurs aléatoires pour chaque position, tout en gardant des transitions naturelles entre ces valeurs. Ce seront la base des calculs de densité.
+  
+  Les sections suivantes en présentent quelques-uns.
+
+  \subsubsection{Bruit de valeur}
+    Le bruit de valeur (\cite{valueNoise}) est sans doute le bruit le plus simple (après le bruit blanc).
+    Pour calculer ce bruit, on se place dans une grille de même dimension que l'espace du bruit et on associe à chaque sommet de la grille une valeur aléatoire
+    (sans aucun lien entre elles).
+    Pour récupérer la valeur à un point n'étant pas sur un sommet de la grille, il suffit de trouver la cellule à laquelle appartient cette position et de réaliser
+    une interpolation (linéaire ou non) entre les valeurs de sommets.
+
+    Le résultat est une texture aléatoire dont chaque valeur est similaire aux valeurs voisines. Ce bruit est rapide à calculer, mais présente des artéfacts
+    linéaires très visibles. Il a néanmoins l'avantage d'avoir un contrôle complet sur les valeurs finales : si les valeurs aléatoires de départ sont dans l'intervalle
+    $\left[-1;1\right]$ alors les valeurs de sortie seront aussi dans cet intervalle et toutes ses valeurs sont atteignables.
+
+    \begin{figure}[!htb]
+      \centering
+      \includegraphics[width=.45\linewidth]{img/noise/value_noise.png}
+      \caption{Un exemple de résultat de bruit de valeur}
+    \end{figure}
+    \FloatBarrier
+  \subsubsection{Bruit de Perlin}
+    \todoNDC{Bruit de Perlin}
+  \subsubsection{Bruit de Simplex}
+    \todoNDC{Bruit de Simplex}
+  \subsubsection{Bruit de Voronoï}
+    \todoNDC{Bruit de Voronoï}
+
+\subsection{Modificateurs de bruits}
+  \todoNDC{Modificateurs de bruits}
+  \subsubsection{Mouvement brownien fractionnaire}
+    \todoNDC{Mouvement brownien fractionnaire}
+  \subsubsection{Distorsion}
+    \todoNDC{Distorsion}
+  \subsubsection{Gradient}
+    \todoNDC{Gradient}
 
 \subsection{Combinaison de bruits}
   \todoNDC{Combinaison de bruits}
