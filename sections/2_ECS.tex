@@ -53,9 +53,9 @@
 
 \subsection{Systèmes}\label{sec:ECS:system}
   Les systèmes sont le cœur du code. Ce sont eux qui lisent et utilisent les données attachées à chaque entité afin de rendre la scène dynamique.
-  Ces systèmes peuvent être implémentés de n'importe quelle façon (fonctions, classes, \dots) et ne sont que des morceaux de codes qui parcourent le registre
-  pour effectuer des opérations sur les composants. Par exemple si la scène comprend des objets avec des positions et des vitesses, on peut imaginer implémentér
-  un système qui parcoure tous ces objets et applique leur vitesse à leur position\footnote{Cet exemple est celui présenté par la quasi-totalité des documentations
+  Ces systèmes peuvent être implémentés de n'importe quelle façon (fonctions, classes, \dots) et ne sont que des morceaux de code qui parcourent le registre
+  pour effectuer des opérations sur les composants. Par exemple si la scène comprend des objets avec des positions et des vitesses, on peut imaginer implémenter
+  un système qui parcourt tous ces objets et applique leur vitesse à leur position\footnote{Cet exemple est celui présenté par la quasi-totalité des documentations
   d'ECS, mais il est le plus parlant}.
 
 \subsection{ENTT}
@@ -64,20 +64,20 @@
   dans de nombreux logiciels comme \emph{Minecraft} par Mojang ou \emph{Diablo II: Resurrected} par Blizzard.
 
   Cette implémentation permet l'utilisation d'une classe \code{entt\:\:registry} permettant la création d'entités (en générant un nouvel identifiant), l'ajout et
-  retrait de composants sur des entités ainsi que l'itération sur les entités présentant n'importe quelle combinaison de composants.
+  le retrait de composants sur des entités ainsi que l'itération sur les entités présentant n'importe quelle combinaison de composants.
 
 \subsection{Conventions d'implémentation pour le projet}
-  Afin de garder un code consistant et de limiter les erreurs, chaque système sera implémenté sous la forme d'une classe stockant une référence vers
+  Afin de garder un code cohérent et de limiter les erreurs, chaque système sera implémenté sous la forme d'une classe stockant une référence vers
   le registre de la scène, ainsi que les éventuels paramètres nécessaires à son fonctionnement.
   Cette organisation permet à chaque système d'accéder aux entités et aux composants qu'il doit traiter, sans avoir à transmettre le registre à chaque appel.
 
-  Les composants seront implémentés sous la forme de classes dont l'ensemble des attributs seront privés.
+  Les composants seront implémentés sous la forme de classes dont les attributs seront privés.
   Ce choix permet de contrôler les modifications apportées aux données et d'éviter qu'un système ne puisse modifier arbitrairement les composants dont il
   n'est pas responsable. Pour permettre aux systèmes autorisés de modifier ces valeurs privées, chacun d'entre eux sera explicitement marqué comme classe
   amie (\emph{friend}) du composant.
 
   Comme discuté dans la section~\ref{sec:ECS:system}, chaque composant ne possède aucune logique implémentée dans sa classe. Leurs seules méthodes seront donc
-  des accesseurs (\emph{getters}) publiques ainsi qu'une méthode dédiée à l'affichage dans la console.
+  des accesseurs (\emph{getters}) publics ainsi qu'une méthode dédiée à l'affichage dans la console.
   Cette dernière a pour but de faciliter le débogage en permettant d'inspecter les valeurs des composants lors de l'exécution du programme.
 
   Cette organisation permet ainsi de mieux contrôler les modifications apportées aux composants,

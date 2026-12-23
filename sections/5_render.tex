@@ -8,14 +8,14 @@ de permettre l'utilisation d'un grand nombre de lampes à un coût en performanc
 L'architecture se basera en grande partie sur le projet de Moteur 3D du premier semestre. Plus spécifiquement,
 nous réutiliserons une grande partie du projet de Noé De~Caestecker qui était celui le plus abouti à la date d'écriture de ce rapport.
 
-Toutes les parties du projet ne seront cependant pas utilisées. En particulier, l'implémentation du graphe de scène sera entièrement refait en utilisant
-les principes de paradigme \emph{Entité-Composant-Système} (voir section~\fullref{sec:ECS}) et le composant de transformation (section~\fullref{sec:transform}).
+Toutes les parties du projet ne seront cependant pas utilisées. En particulier, l'implémentation du graphe de scène sera entièrement refaite en utilisant
+les principes du paradigme \emph{Entité-Composant-Système} (voir section~\fullref{sec:ECS}) et le composant de transformation (section~\fullref{sec:transform}).
 
 L'implémentation finale du pipeline de rendu se basera donc sur un certain nombre de classes décrites dans les sections suivantes. Sauf indication contraire,
 chacune de ces classes est déjà implémentée et ne recevra que des modifications mineures.
 
-Puisque ces classes manipulent des objets OpenGL représentés uniquement par leur identifiant, la copie de leurs instances doit à tout pris être évitée. En effet,
-si plusieurs instances partagent le même identifiant et que l'une d'entre elle est détruite, l'objet OpenGL attaché le sera aussi, invalidant l'identifiant utilisé
+Puisque ces classes manipulent des objets OpenGL représentés uniquement par leur identifiant, la copie de leurs instances doit à tout prix être évitée. En effet,
+si plusieurs instances partagent le même identifiant et que l'une d'entre elles est détruite, l'objet OpenGL attaché le sera aussi, invalidant l'identifiant utilisé
 par la seconde instance. Pour éviter cette situation, les constructeurs par recopie seront supprimés et les instances seront manipulées à l'aide de pointeurs
 intelligents (\code{shared\_ptr}). Les constructeurs de ces classes seront aussi déclarés privés et remplacés par une méthode statique \code{Create} créant
 une nouvelle instance à l'intérieur d'un pointeur intelligent.
@@ -32,43 +32,43 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
   \code{unsigned int}) disposera de sa propre fonction afin d'éviter les erreurs de casting.} nécessaires.
 
   La classe \emph{Program} disposera aussi d'une méthode pour lui assigner un frame buffer de sortie sur lequel écrire ainsi que des textures d'entrée attachées
-  automatiquement\footnote{Les textures seront bind sur les samplers uniformes ayant le même nom que leur type.} lorsque le programme est utilisé. Cette approche
+  automatiquement\footnote{Les textures seront liées aux samplers uniformes ayant le même nom que leur type.} lorsque le programme est utilisé. Cette approche
   s'est montrée particulièrement utile pour la définition et l'utilisation de post-process lors du projet de Moteur 3D.
 
 \subsection{Maillages}\label{sec:render:mesh}
-  La classe \emph{Mesh} représentant les maillages ne proviendra pas du code de moteur 3D (bien qu'une partie du code sera réutilisé).
+  La classe \emph{Mesh} représentant les maillages ne proviendra pas du code de moteur 3D (bien qu'une partie du code sera réutilisée).
   Cette classe n'est pas spécifique au rendu 3D et sera aussi utilisée pour la gestion des collisions dans la section~\fullref{sec:physics}.
 
   Chaque instance de \emph{Mesh} contiendra l'ensemble des positions des points de son maillage sous forme de vecteur, ainsi que l'ensemble de
-  ses triangles sous la forme d'un vecteur de 3-uplet \code{(indice1, indice2, indice3)}. Cette approche permettra un ajout et une suppression de faces
+  ses triangles sous la forme d'un vecteur de 3-uplet \code{(indice1, indice2, indice3)}. Cette approche permettra l'ajout et la suppression de faces
   ainsi qu'une itération plus compréhensible. Comme pour le composant de transformation, chaque instance disposera d'un attribut booléen \code{dirty}
   indiquant si le maillage a été modifié.
 
   Bien que cette classe ne soit pas dédiée à l'affichage du maillage, elle stockera tout de même les objets OpenGL (\emph{VAO}, \emph{VBO} et \emph{EBO})
-  nécessaire à son rendu en maillage de triangles ainsi qu'à son rendu en maillage filaire. Ces objets ne seront cependant pas créés immédiatement lors de
+  nécessaires à son rendu en maillage de triangles ainsi qu'à son rendu en maillage filaire. Ces objets ne seront cependant pas créés immédiatement lors de
   la création d'une nouvelle instance. À la place, ils seront définis lors du premier appel à leur accesseur. De même, ils ne seront pas mis à jour lorsque
   le maillage est modifié, mais attendront un nouvel appel à l'accesseur (qui regardera la valeur de \code{dirty} pour déterminer si les objets OpenGL doivent
   être mis à jour). L'idée étant de ne générer et modifier les objets OpenGL que si le maillage doit être affiché.
 
 \subsection{Textures}
-  Les textures OpenGL seront représentés par une classe \emph{Texture} permettant l'accès à la taille, son format ainsi qu'au nombre de niveaux de mipmaps.
+  Les textures OpenGL seront représentées par une classe \emph{Texture} permettant l'accès à leur taille, leur format ainsi qu'à leur nombre de niveaux de mipmaps.
   Chaque texture pourra être créée à l'aide de ces paramètres ou bien chargée depuis un fichier à l'aide de la librairie \emph{Assimp} (auquel cas les
   paramètres seront déduits des données lues depuis le fichier).
   La classe permettra aussi la modification du comportement de la texture dans les shaders comme les couleurs lues en dehors des limites de l'image (wrapping)
   et l'interpolation utilisée pour l'échantillonnage.
 
-  Comme indiqué dans la section~\fullref{sec:render:shaderAndPrograms}, chaque texture se verra assignée un type symbolique sous la forme d'une chaine de
+  Comme indiqué dans la section~\fullref{sec:render:shaderAndPrograms}, chaque texture se verra assignée un type symbolique sous la forme d'une chaîne de
   caractères. Ce type sera utilisé pour récupérer le binding sur lequel attacher la texture dans un programme OpenGL ainsi que pour le débogage. Le binding
   est déduit du type de la texture principalement pour aider à la compréhension du code côté CPU.
 
 \subsection{Matériaux}
   Les informations relatives aux matériaux des objets seront stockées dans une classe \emph{Material}. Sa structure suivra celle de la structure \emph{Material}
-  du projet de moteur 3D, c.-à-d. une couleur et une référence à une texture par attribut (diffus, spéculaire, normale). Un attribut booléen \code{transparent}
+  du projet de moteur 3D, c.-à-d. une couleur et une référence à une texture pour chaque attribut (diffus, spéculaire, normale). Un attribut booléen \code{transparent}
   permettra d'indiquer si l'alpha de la couleur diffuse doit être utilisée pour réaliser une découpe par transparence. Cet attribut sera surtout utilisé
   pour savoir si la texture de couleur diffuse doit être transmise lors de la passe de projection d'ombre.
   Cette classe disposera d'une méthode permettant d'envoyer l'ensemble de ses informations à un programme OpenGL donné à l'aide d'uniformes.
 
-  Chaque matériau possèdera aussi une référence à un programme OpenGL pour chacune des passes de rendu (géométrie, projection d'ombre et directe).
+  Chaque matériau possédera aussi une référence à un programme OpenGL pour chacune des passes de rendu (géométrie, projection d'ombre et directe).
   Lors de ces passes, l'objet possédant ce matériau sera affiché s'il possède un programme pour celle-ci (en utilisant le programme en question).
 
 \subsection{Frame buffers}
@@ -87,25 +87,27 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
     Dans un second temps, les entités représentant les lumières de la scène recevront, au choix, un composant \emph{DirectionalLightComponent},
     \emph{PointLightComponent} ou \emph{SpotLightComponent} représentant respectivement une lumière directionnelle (un soleil par exemple), un point lumineux ou
     un spot lumineux. Chacun de ces composants contiendra les attributs nécessaires à la bonne définition de la lumière en question (rayon, couleur(s), angle d'ouverture, \dots).
-    Les directions et positions de ces lampes ne seront pas définies dans ces composants, mais déduits du composant de transformation qui sera nécessairement attaché
+    Les directions et positions de ces lampes ne seront pas définies dans ces composants, mais déduites du composant de transformation qui sera nécessairement attaché
     à ces entités.
 
+    Pour aider au débogage, chaque entité de lampe aura un \emph{WireMeshRendererComponent} permettant de visualiser la zone éclairée.
+
   \subsubsection{Composants d'ombre}
-    Puisque toutes les lampes n'ont pas besoin de projeter des ombres, chacune d'entre elle qui devra le faire recevra un composant \emph{ShadowCasterComponent}
+    Puisque toutes les lampes n'ont pas besoin de projeter des ombres, chacune d'entre elles qui devra le faire recevra un composant \emph{ShadowCasterComponent}
     qui contiendra le frame buffer ainsi que les attributs nécessaires (comme le biais ou la force de l'ombre).
   
   \subsubsection{Composants de caméra}
-    Pour finir, une ou plusieurs entités de la scène possèderont un composant \emph{CameraComponent} comprenant les paramètres relatifs au point de vue du rendu
+    Pour finir, une ou plusieurs entités de la scène posséderont un composant \emph{CameraComponent} comprenant les paramètres relatifs au point de vue du rendu
     (angle de FOV\footnote{\emph{Field Of View}}, distance de rendu maximale et minimale, \dots) ainsi qu'un attribut indiquant si la caméra est active.
-    Lors du rendu, l'une des caméras active sera utilisée comme point de vue.
+    Lors du rendu, l'une des caméras actives sera utilisée comme point de vue.
 
 \subsection{Pipeline de rendu}
-  L'intégralité du pipeline de rendu sera réalisée par un système \emph{RenderSystem} responsable de réaliser les passes de rendu nécessaires à l'affichage de la
+  L'intégralité du pipeline de rendu sera réalisée par un système \emph{RenderSystem} responsable de la réalisation les passes de rendu nécessaires à l'affichage de la
   scène. Sa classe contiendra l'ensemble des programmes OpenGL non relatifs à la géométrie (passe d'ombrage, post-process, \dots) ainsi que les paramètres des
   différentes passes (comme l'exposition de la scène).
 
   À chaque frame, ce système commencera par récupérer la caméra active afin de pouvoir transmettre les matrices de vue et de projection associées lors des différentes
-  passes. Une fois ces informations récupérées, il procéda à la réalisation des passes suivantes :
+  passes. Une fois ces informations récupérées, il procédera à la réalisation des passes suivantes :
 
   \subsubsection{Passe de géométrie}
     Dans cette première passe, le système itèrera sur toutes les entités possédant un \emph{MeshRendererComponent}\footnote{Pour la passe de géométrie et celle de
@@ -123,13 +125,13 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
     accès au programme OpenGL associé à cette passe.
   
   \subsubsection{Passe d'ombrage}
-    Pour la passe d'ombrage (ou \emph{shading pass}), le transmettra au programme OpenGL affecté à cette tâche l'ensemble des informations
+    Pour la passe d'ombrage (ou \emph{shading pass}), il transmettra au programme OpenGL affecté à cette tâche l'ensemble des informations
     des lumières (couleur, rayon, texture d'ombre, \dots) avant de l'exécuter.
-    La sortie de ce programme sera faite sur un frame buffer spécifique qui sera utilisé également pour la passe suivante (\nameref{sec:render:pipeline:directPass})
-    ainsi que comme entrée des différents post-process. La profondeur du buffer de géométrie sera donc copié dans ce frame buffer une fois cette passe réalisée.
+    La sortie de ce programme sera écrite sur un frame buffer spécifique qui sera utilisé également pour la passe suivante (\nameref{sec:render:pipeline:directPass})
+    ainsi que comme entrée des différents post-process. La profondeur du buffer de géométrie sera donc copiée dans ce frame buffer une fois cette passe réalisée.
 
   \subsubsection{Passe(s) directes}\label{sec:render:pipeline:directPass}
-    Puisque certains objets (comme les maillages filaires) n'ont pas de calculs de lumière, une passe de rendu direct (\emph{forward rendering}) sera réalisée
+    Puisque certains objets (comme les maillages filaires) ne nécessitent pas de calculs d'éclairage, une passe de rendu direct (\emph{forward rendering}) sera réalisée
     sur le même frame buffer que la passe d'ombrage. Cette passe réalisera non seulement le rendu des composants \emph{WireMeshRendererComponent} mais aussi
     celui des \emph{MeshRendererComponent} dont le matériau possède un programme pour cette passe.
 

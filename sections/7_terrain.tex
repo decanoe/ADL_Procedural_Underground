@@ -13,7 +13,7 @@ propres tunnels et plateformes.
 
   À la place, le terrain sera représenté sous la forme d'un champ de densité en trois dimensions décrivant pour chaque position dans le monde la densité du
   terrain en ce point.
-  Ces densités seront comprises dans l'intervalle $\left[-1, 1\right]$ avec des valeurs positives dans les régions ou le terrain est solide et des valeurs
+  Ces densités seront comprises dans l'intervalle $\left[-1, 1\right]$ avec des valeurs positives dans les régions où le terrain est solide et des valeurs
   négatives dans les régions où le terrain est remplacé par de l'air. La valeur de densité $0$ peut donc être vue comme la surface du terrain et le champ
   de densités comme une isosurface.
 
@@ -25,7 +25,7 @@ propres tunnels et plateformes.
 
 \subsection{Génération du maillage}
   Pour pouvoir afficher cette grille de densités, ainsi que pour pouvoir réaliser des collisions contre le terrain (voir section~\fullref{sec:physics}), un maillage
-  composé de triangles sera créé autour ce celle-ci. Trois approches ont été considérées pour construire ce maillage.
+  composé de triangles sera créé autour de celle-ci. Trois approches ont été considérées pour construire ce maillage.
 
   \subsubsection{Marching cubes}
     La première approche étudiée pour réaliser cette tâche est celle des \emph{Marching cubes}~\cite{nvidiaMarchingCubes}.
@@ -39,7 +39,7 @@ propres tunnels et plateformes.
       0 & \text{si $f(x+i, y+j, z+k) < 0$}\\
       1 & \text{sinon}
     \end{cases}\]
-    où $f\colon \mathbb{R}^3 \rightarrow \left[-1, 1\right]$ est fonction de densité de l'isosurface.
+    où $f\colon \mathbb{R}^3 \rightarrow \left[-1, 1\right]$ est la fonction de densité de l'isosurface.
     La figure~\ref{fig:marchingCubeIndices} illustre la représentation des densités aux coins d'une cellule.
 
     \begin{figure}[!htb]
@@ -80,7 +80,7 @@ propres tunnels et plateformes.
     L'algorithme consiste à créer les faces du maillage comprises dans chaque cellule en fonction de ces valeurs. Il existe 256 configurations
     différentes de triangles, une pour chaque combinaison de valeurs $d_{i,j,k}$ ($2^8 = 256$), qui peuvent se résumer par symétrie et rotation en 15
     configurations (voir figure~\ref{fig:marchingCubeConfig}). Les 256 configurations peuvent être stockées dans une table de correspondance dont l'indice
-    peut être construit à l'aide d'une chaine de bits correspondant aux valeurs des sommets du cube (par exemple, si seuls les deux premiers sommets de la
+    peut être construit à l'aide d'une chaîne de bits correspondant aux valeurs des sommets du cube (par exemple, si seuls les deux premiers sommets de la
     cellule ont une densité supérieure à $0$, l'indice dans la table sera $11000000 = 192$).
 
     \begin{figure}[!htb]
@@ -169,7 +169,7 @@ propres tunnels et plateformes.
     \caption{Effet de l'interpolation sur le maillage final}\label{fig:marchingSquareInterpolation}
     \end{figure}
 
-    L'algorithme de base des marching cubes a cependant un problème majeur : certaines de 256 configurations possibles sont ambiguës, ce qui peut mener à un
+    L'algorithme de base des marching cubes a cependant un problème majeur : certaines des 256 configurations possibles sont ambiguës, ce qui peut mener à un
     maillage ouvert (avec des trous) si plusieurs cellules adjacentes construisent des faces ne se connectant pas. Bien qu'il existe des moyens de résoudre ces
     ambiguïtés (comme les marching cubes 33~\cite{marchingCubes33}), puisque Noé De Caestecker (qui aura la charge de l'implémentation du terrain) a déjà implémenté
     l'algorithme des marching cubes plusieurs fois avant ce projet, une autre approche sera utilisée pour générer le maillage.
@@ -178,12 +178,12 @@ propres tunnels et plateformes.
   
   \subsubsection{Dual marching cubes}
     La seconde approche qui a été étudiée est celle du \emph{Dual Contouring}~\cite{dualContouring}.
-    Sans rentrer dans les détails, l'idée principale est de générer un unique sommet par cellule et de relier les sommets entre eux pour créer le maillage.
+    Sans entrer dans les détails, l'idée principale est de générer un unique sommet par cellule et de relier les sommets entre eux pour créer le maillage.
     L'algorithme utilise le gradient de la fonction de densité (calculé analytiquement ou par différences finies) afin de déterminer le placement optimal du
     sommet dans la cellule.
 
     L'un des principaux avantages de cet algorithme est de permettre l'obtention de coins saillants, impossibles à obtenir avec les marching cubes.
-    Cependant, cet avantage vient avec un coût plus élevé puisque le calcul de la position des sommets est plus couteux que le parcours de la table de
+    Cependant, cet avantage vient avec un coût plus élevé puisque le calcul de la position des sommets est plus coûteux que le parcours de la table de
     correspondance. De plus, le dual contouring nécessite la connaissance du gradient, qui ne peut être qu'estimé dans notre cas puisque le terrain peut être
     modifié à la volée par le joueur. Cette estimation est aussi limitée par la résolution de la grille de densité.
 
@@ -192,33 +192,33 @@ propres tunnels et plateformes.
   
   \subsubsection{Marching tetrahedra}
     Pour finir, la dernière méthode étudiée (et celle retenue) est celle des \emph{Marching tetrahedra}~\cite{marchingTetrahedra}.
-    L'idée est la même que pour les marching cubes, mais au lieu d'utiliser de créer des faces dans des cubes, les cellules sont découpées en 5 tétraèdres
+    L'idée est la même que pour les marching cubes, mais au lieu de créer des faces dans des cubes, les cellules sont découpées en 5 tétraèdres
     dans lesquels sont créées les faces. Cette approche permet de réduire considérablement le nombre de configurations ($2^4$ au lieu de $2^8$) mais surtout
     de résoudre les problèmes d'ambiguïté.
 
     \begin{figure}[!htb]
       \centering
       \includegraphics[width=.45\linewidth]{img/terrain/tetrahedra}
-      \caption{Les 5 tétraèdres formants le cube de la cellule}
+      \caption{Les 5 tétraèdres formant le cube de la cellule}
     \end{figure}
 
     Puisque chaque tétraèdre génère ses faces indépendamment des autres, cette approche est hautement parallélisable. Cette parallélisation sera faite
-    à l'aide du GPU et d'un compute shader. Le shader rempliera un buffer avec les triangles générés. Ces triangles seront ensuite lus par le GPU afin de
+    à l'aide du GPU et d'un compute shader. Le shader remplira un buffer avec les triangles générés. Ces triangles seront ensuite lus par le GPU afin de
     construire le maillage dans une instance de la classe \emph{Mesh} (voir section~\fullref{sec:render:mesh}) pour être utilisé lors du rendu et des collisions.
 
     Si chaque tétraèdre envoie les 3 positions de chaque face dans le buffer en même temps, il est peu probable que ces positions se retrouvent dans le bon ordre.
-    Pour assurer que les faces lue après la génération soient les bonnes, le buffer ne stockera directement des positions, mais des structures contenant les
+    Pour assurer que les faces lues après la génération soient les bonnes, le buffer ne stockera directement des positions, mais des structures contenant les
     trois positions de la face.
 
 \subsection{Subdivision en chunks}\label{sec:terrain:chunk}
   Pour assurer la propriété infinie du terrain sans être contraint d'avoir l'entièreté des données chargées à chaque instant, le terrain sera divisé en morceaux
-  nommés \emph{Chunks}. Ces chunks représenterons sous partie de la grille de donnée ($32x32x32$ par exemple) seront responsables de leur propre maillage.
+  nommés \emph{chunks}. Ces chunks représenteront des sous-parties de la grille de données ($32x32x32$ cellules par exemple) et seront responsables de leur propre maillage.
 
-  Tous les chunks dans un rayon donné du joueur seront chargés en mémoire, mais seuls les chunks visible à l'écran auront leur maillage généré (si un maillage d'un
+  Tous les chunks dans un rayon donné du joueur seront chargés en mémoire, mais seuls les chunks visibles à l'écran auront leur maillage généré (si un maillage d'un
   chunk proche a déjà été généré, il restera stocké en mémoire tant que le chunk est proche). La visibilité d'un chunk sera déterminée dans un premier temps par
   la visibilité de section de grille qu'il représente.
 
-  Pour permettre un meilleur test de visibilité, chaque morceau de terrain stockera un booléen pour chaque face de son cube englobant indiquant pour chacune d'elle
+  Pour permettre un meilleur test de visibilité, chaque morceau de terrain stockera un booléen pour chaque face de son cube englobant indiquant pour chacune d'elles
   si le maillage est ouvert ou non sur cette face. Cette information sera utilisée pour savoir si chaque chunk est caché par un autre, réduisant considérablement
   le nombre de chunks affichés dans le contexte d'une grotte. Ce type de visibilité sera réalisé en effectuant un flood fill depuis le chunk du joueur vers le
   chunk testé en ne passant que par des faces ouvertes des chunks.
@@ -230,12 +230,12 @@ propres tunnels et plateformes.
 
   La séparation en chunks du terrain présente un nouveau problème : le calcul des normales. Puisque le maillage du terrain total est séparé en plusieurs morceaux,
   les normales entre ces morceaux doivent coïncider (les positions coïncident déjà par construction).
-  Ce problème est cependant trivial à résoudre dans la mesure où nous aspirons à un style low-poly. Les normales sont donc calculées par face et n'ont donc pas
+  Ce problème est cependant trivial à résoudre dans la mesure où nous visons un style low-poly. Les normales sont donc calculées par face et n'ont donc pas
   à être continues entre les différents maillages.
 
 \subsection{Modification en temps réel}
   Un aspect essentiel du jeu est la modification du terrain. Pour retirer (ou ajouter) de la matière au terrain, un sphere-cast sera d'abord effectué contre les
-  maillages des chunks (voir section~\fullref{???}) pour savoir où affecter le terrain. La densité autour du point d'impact sera ensuite modifiée, puis les chunks
+  maillages des chunks (voir section~\fullref{???}) pour déterminer où modifier le terrain. La densité autour du point d'impact sera ensuite modifiée, puis les chunks
   affectés verront leur maillage reconstruit. Un sphere-cast sera utilisé plutôt qu'un raycast afin de faciliter la destruction de parties fines du terrain (comme
   des stalactites) sans avoir à positionner le curseur exactement sur ces parties.
   \todoNDC{référence vers spherecast}
@@ -243,12 +243,12 @@ propres tunnels et plateformes.
   Puisque cette opération est susceptible d'être réalisée souvent (à chaque frame par exemple) et d'affecter plusieurs chunks (4 maximum si un coin est modifié),
   il est important que la génération du maillage soit rapide. C'est pourquoi la taille des chunks ne peut être fixée qu'après l'implémentation réalisée. Si cette
   taille est trop petite, la parallélisation a peu d'impact et la génération des maillages devient globalement lente. En revanche, si les chunks sont trop gros,
-  une modification du terrain peut entrainer des pics de latence.
+  une modification du terrain peut entraîner des pics de latence.
 
 \subsection{Intégration dans l'ECS}
   \subsubsection{Entités}
-    Comme discuté dans la section~\fullref{sec:scene}, le terrain sera l'une des entités de la scène. Cette entité aura pour fils chacun des chunks
-    du terrain. Cette organisation permet d'avoir un accès rapide à la transformation de l'entièreté du terrain via le parent tout en séparant les
+    Comme discuté dans la section~\fullref{sec:scene}, le terrain sera l'une des entités de la scène. Cette entité aura pour enfants chacun des chunks
+    du terrain. Cette organisation permet d'avoir un accès rapide à la transformation de l'ensemble du terrain via le parent tout en séparant les
     différents chunks pour gérer les collisions et la modification de la grotte.
     
     Les entités des chunks seront créées au fur et à mesure que le joueur explore la scène et seront détruites si la distance au joueur excède une certaine valeur.
@@ -260,26 +260,26 @@ propres tunnels et plateformes.
     \todoNDC{Composant de collisions}
 
   \subsubsection{Composants}
-    Deux composants seront utilisés pour décrire la scène. Le premier composant \emph{TerrainComposant} permettra surtout à retrouver l'entité de terrain
-    dans la scène. Ce composant ne stockera donc aucune données et un test sera effectué lors de sa création afin de s'assurer qu'une seule entité ne peut être
-    un terrain.
+    Deux composants seront utilisés pour décrire la scène. Le premier composant \emph{TerrainComposant} permettra surtout de retrouver l'entité de terrain
+    dans la scène. Ce composant ne stockera donc aucune donnée et un test sera effectué lors de sa création afin de s'assurer qu'une seule entité ne puisse
+    représenter un terrain.
 
     Le second composant \emph{ChunkComposant} sera attaché à chaque chunk et stockera la position du chunk dans le terrain ainsi que le tableau de densités
-    qui lui est associé. Il contiendra aussi un champ \code{dirty} indiquant si le maillage de l'objet est à jour
+    qui lui est associé. Il contiendra aussi un champ \code{dirty} indiquant si le maillage de l'objet est à jour.
 
   \subsubsection{Système}
     Les fonctionnalités décrites précédemment seront aussi divisées en deux systèmes \emph{TerrainSystem} et \emph{ChunkSystem} responsables respectivement
     du terrain dans sa globalité et des fonctionnalités locales aux chunks.
 
     Le système \emph{TerrainSystem} stockera l'identifiant de l'unique entité terrain ainsi qu'une table de hachage indiquant, pour chaque vecteur de position,
-    l'entité chunk associée. Cela n'est possible que grâce à la limitation a un unique terrain dans la scène, ce qui est suffisant pour la majorité des applications.
+    l'entité chunk associée. Cela n'est possible que grâce à la limitation à un unique terrain dans la scène, ce qui est suffisant pour la majorité des applications.
 
-    À chaque frame du jeu, ce système de terrain récupèrera la position du joueur afin de réaliser les tests de visibilité pour chaque chunk et créer les nouvelles
-    entités des chunks qui viennent d'apparaitre.
+    À chaque frame du jeu, ce système de terrain récupérera la position du joueur afin de réaliser les tests de visibilité pour chaque chunk et créer les nouvelles
+    entités des chunks qui viennent d'apparaître.
 
-    C'est aussi ce système qui permettra de retirer de la matière à un point arbitraire du terrain. Pour ce faire, le système récupèrera les chunks affectés à
+    C'est aussi ce système qui permettra de retirer de la matière à un point arbitraire du terrain. Pour ce faire, le système récupérera les chunks affectés à
     l'aide de sa table de hachage et modifiera les densités nécessaires à l'aide du système \emph{ChunkSystem}.
 
     Le système \emph{ChunkSystem} permettra la modification de densité de chaque chunk individuellement en indiquant le composant à modifier. Cette modification
-    passera le champ \code{dirty} à vrai pour indiquer que le maillage doit être reconstruit. Pour finir, le système de chunk sera appelé à chaque frame pour
-    recréer les maillages des chunks dont le champ \code{dirty} est mis à vrai.
+    passera le champ \code{dirty} à \code{vrai} pour indiquer que le maillage doit être reconstruit. Pour finir, le système de chunk sera appelé à chaque frame pour
+    recréer les maillages des chunks dont le champ \code{dirty} est mis à \code{vrai}.
