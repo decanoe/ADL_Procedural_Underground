@@ -87,7 +87,6 @@ pour les collision entre sphere et triangle j'ai rapidement eu une intuition de 
 % $det = r^2*d_r^2-D^2$
 
 \subsubsection{algo distance triangle sphere}
-% si qq fait sens de ceci inquiter vous et verifier qu'ielle ne pratique pas de magie noir
 
 Pour verifier si une sphere est en collision avec un triangle la solution que j'ais trouver consiste a trouver la distance entre le centre de la sphere et le triangle pour la comparer avec le rayon de la sphere.
 
@@ -217,210 +216,180 @@ region 2:
 
 
 \subsubsection{sphere casting collide triangle}
-\todoEV{un peut de nettoyage ici aussi}
-\begin{verbatim}
-struct Sphere
-{
-    Vector3 C;
-    Real r ;
-    Real rsqr ;
-} ;
 
-struct Triangle
-{
-    Vector3 P [ 3 ] ;
+Premierement, la raison pour laquel nous faison du sphere casting. On utilise cette methode pour trouver les collision avant qu'elle n'arrive pour corriger les vecteur de volicter avant le contact.
+Cela permet d'eviter de sacader en avancant dans un mur par exemple.
+
+L'algorithme~\cite{} que j'ais trouver utilise un systeme de lancer de rayon sur un \enquote{sphere-swept triangle}.
+Le principe est de reduire la sphere en un point et de gonfler le triangle avec le rayon $r$ de la sphere.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{tabular}{@{}c@{}}
+    \begin{subfigure}{.40\textwidth}
+    \centering
+    \includegraphics[width=.70\linewidth]{img/physique/sphere_trought_triangle}
+    \end{subfigure}
+    \end{tabular} =
+    \begin{tabular}{@{}c@{}}
+    \begin{subfigure}{.40\textwidth}
+    \centering
+    \includegraphics[width=.70\linewidth]{img/physique/MovingSphereTriangle4}
+    \end{subfigure}
+    \end{tabular}
+
+
+    \begin{subfigure}{.40\textwidth}
+    \centering
+    \includegraphics[width=.70\linewidth]{img/physique/MovingSphereTriangle3}
+    \end{subfigure}
+    \caption{Equivalence de la collision sphere-triangle et de la collision point sphere-swept triangle}\label{fig:collision:sphere_sewpt_tri}
+\end{figure}
+
+La collision peut ensuite etre traiter dans trois cas different.
+Le centre de la sphere passe par l'une des face du sphere swept triangle, par l'une des sphere au extremiter du triangle ou intersect l'un des demi cylindre sur les aretes du triangle.
+
+On pourait caculer chacune de ces intersection avec du ray casting classique, il n'y a que 8 forme a essayer, et on pourrait prendre le point qui minimise la distance.
+Cependant il est possible de l'optimiser un peut, si on commence par les face du triangle, qu' fasse le cylindre et que l'on finisse avec les sphere. Dans ce cas la premiere collision trouver sera forcemment celle qu'il nous faut et permet d'eviter quelque calcul inutile. De maniere plus intuitive si on calculais l'intersection avec la sphere en premier soit il faut faire des calcul plus compliquer pour s'assurer qu'on ne se retrouve pas a l'intersection de deux objet composant le volume (intersection entre la sphere et un cylindre par exemple), soit calculer l'emsemble des face et bord pour prendre la distance minimal.
+
+encore une fois, heureusement pour nous l'article~\cite{} nous fournit un pseudo code permetantune implementation plus simple.
+
+pour commencer une definition des structure utiliser dans le pseudo code, elle seron adapte ou calculer a partir des composant de notre system.
+\begin{verbatim}
+struct Sphere{
+    Vector3 C; // centre de la sphere
+    Real r ; // rayon de la sphere
+    Real rsqr ; // rayon au carre
+} ;
+struct Triangle{
+    Vector3 P [ 3 ] ; // point du triangle
 
     // precomputed additional value
-    Vector3 E [ 3 ] ;
-    Real sqrLenE [ 3 ] ;
-    Vector3 U;
-    V e c t o r 3 ExU [ 3 ] ;
+    Vector3 E [ 3 ] ; // arretes du triangle
+    Real sqrLenE [ 3 ] ; // taille des arrete au carre
+    Vector3 U;  // normal du triangle: U = Dot(E[0], E[1]) / Length(Cross(E[0], E[1]))
+    Vector3 ExU [ 3 ] ; // normal des arretes: Cross(E[i], U)
 };
-enum IntersectionType
-{
+enum IntersectionType{ // pour retourner le type de collision
     OVERLAP,
     CONTACT
     NO CONTACT
 };
+\end{verbatim}
 
-IntersectionType FindIntersection(Sphere sphere, Vector3 sphereVelocity,
-    Triangle tri, Vector3 triangleVelocity, Real& contactTime, Vector3& contactPoint)
-{
+Voici desormais le pseudo code de la fonction en elle meme.
+V correspond a la velocite de la sphere, dans le pseudo code original le triangle pourait aussi avoir une velocite et V etait calculer avec $V = V_{sphere} - V_{triangle}$ cependant $V_{triangle}$ etant nul dans notre cas il n'y a plus besoin de la calculer.
+
+La fonction renvois si il y a contact, la position du contact ansi que le temp avant que la collision n'arrive.
+\begin{verbatim}
+IntersectionType FindIntersection(Sphere sphere, Vector3 V,
+    Triangle tri, Real& contactTime, Vector3& contactPoint){
     // Test for initial overlap or contact.
     Vector3 closestTrianglePoint;
     Real sqrDistance = ComputeSquaredDistance(sphere.C, tri, closestTrianglePoint);
-    if (sqrDistance <= sphere.rsqr)
-    {
-        contactTime = 0;
-        contactPoint = closestTrianglePoint;
-        return (sqrDistance < sphere.rsqr ? OVERLAP : CONTACT);
+    if (sqrDistance <= sphere.rsqr){
+        contactTime = 0; contactPoint = closestTrianglePoint; return (sqrDistance < sphere.rsqr ? OVERLAP : CONTACT);
     }
 
-    // To get here, the sphere and tri are initially separated.
-    // Compute the velocity of the sphere relative to the tri.
-    Vector3 V = sphereVelocity - triangleVelocity;
     Real sqrLenV = Dot(V, V);
-    if (sqrLenV == 0)
-    {
-        // The sphere and tri are separated and the sphere is not
-        // moving relative to the tri, so there is no contact.
-        contactTime = 0;             // invalid
-        contactPoint = { 0, 0, 0 };  // invalid
-        return NO CONTACT;
+    if (sqrLenV == 0) { // la sphere ne se deplace pas.
+        contactTime = 0; contactPoint = { 0, 0, 0 }; return NO CONTACT;
     }
 
-    // NOTE: If the triangle precomputed quantities are not provided in the
-    // Triangle data structure, they can be computed here for use by the
-    // remainder of the query.
-
-    // Compute the vectors from the tri vertices to the sphere center.
     Vector3 Delta[3];
-    for (int i = 0; i < 3; ++i)
-    {
+    for (int i = 0; i < 3; ++i){ // calcul les vecteur entre les point du triangle et le centre de la sphere
         Delta[i] = sphere.C - tri.P[i];
     }
 
     // Determine where the sphere center is located relative to the
     // planes of the tri offset faces of the sphere-swept volume.
     Real dotUDelta0 = Dot(tri.U, Delta[0]);
-    if (dotUDelta0 >= sphere.r)
-    {
+    if (dotUDelta0 >= sphere.r){
         // The sphere is on the positive side of Dot(U, X-C) = r. If
         // the sphere will contact the sphere-swept volume at a
         // triangular face, it can do so only on the face of the
         // aforementioned plane.
         Real dotUV = Dot(tri.U, V);
-        if (dotUV >= 0)
-        {
+        if (dotUV >= 0){
             // The sphere is moving away from, or parallel to, the
             // plane of the tri, so there is no contact.
-            contactTime = 0;             // invalid
-            contactPoint = { 0, 0, 0 };  // invalid
-            return NO CONTACT;
+            contactTime = 0; contactPoint = { 0, 0, 0 }; return NO CONTACT;
         }
 
         Real tbar = (sphere.r - dotUDelta0) / dotUV;
         if (Dot(tri.ExU[0], Delta[0]) + Dot(tri.ExU[0], V) * tbar <= 0 and
             Dot(tri.ExU[1], Delta[1]) + Dot(tri.ExU[1], V) * tbar <= 0 and
-            Dot(tri.ExU[2], Delta[2]) + Dot(tri.ExU[2], V) * tbar <= 0)
-        {
-            contactTime = tbar;
-            contactPoint = sphere.C + tbar * sphereVelocity;
-            return CONTACT;
+            Dot(tri.ExU[2], Delta[2]) + Dot(tri.ExU[2], V) * tbar <= 0){
+                contactTime = tbar; contactPoint = sphere.C + tbar * sphereVelocity; return CONTACT;
         }
     }
-    else if (dotUDelta0 <= -sphere.r)
-    {
+    else if (dotUDelta0 <= -sphere.r){
         // The sphere is on the negative side of the tri. If the sphere
         // will contact the sphere-swept volume at a triangular face,
         // it can do so only on the face of the aforementioned plane.
         Real dotUV = Dot(tri.U, V);
-        if (dotUV <= 0)
-        {
+        if (dotUV <= 0){
             // The sphere is moving away from, or parallel to, the
             // plane of the tri, so there is no contact.
-            contactTime = 0;             // invalid
-            contactPoint = { 0, 0, 0 };  // invalid
-            return NO CONTACT;
+            contactTime = 0; contactPoint = { 0, 0, 0 }; return NO CONTACT;
         }
 
         Real tbar = (-sphere.r - dotUDelta0) / dotUV;
         if (Dot(tri.ExU[0], Delta[0]) + Dot(tri.ExU[0], V) * tbar <= 0 and
             Dot(tri.ExU[1], Delta[1]) + Dot(tri.ExU[1], V) * tbar <= 0 and
-            Dot(tri.ExU[2], Delta[2]) + Dot(tri.ExU[2], V) * tbar <= 0)
-        {
-            contactTime = tbar;
-            contactPoint = sphere.C + tbar * sphereVelocity;
-            return CONTACT;
+            Dot(tri.ExU[2], Delta[2]) + Dot(tri.ExU[2], V) * tbar <= 0){
+                contactTime = tbar; contactPoint = sphere.C + tbar * sphereVelocity; return CONTACT;
         }
     }
-    // else: The ray-sphere-swept-volume contact point (if any) cannot
-    // be on a triangular face of the sphere-swept-volume.
 
-    // The sphere is moving towards the slab between the two planes
-    // of the sphere-swept volume triangular faces. Determine whether
-    // the ray intersects the half cylinders or sphere wedges of the
-    // sphere-swept volume.
-
-    // Test for contact with half cylinders of the sphere-swept volume.
-    // First, precompute some dot products required in the computations.
+    // Test le contact avec les demis cylindres du volume sphere-swept.
+    // Tout d'abord', precalcul de quelque produit scalaire requi plus tard.
     Real del[3], delp[3], nu[3];
-    for (int im1 = 2, i = 0; i < 3; im1 = i++)
-    {
+    for (int im1 = 2, i = 0; i < 3; im1 = i++){
         del[i] = Dot(tri.E[i], Delta[i]);
         delp[im1] = Dot(tri.E[im1], Delta[i]);
         nu[i] = Dot(tri.E[i], V);
     }
 
-    for (int i = 2, ip1 = 0; ip1 < 3; i = ip1++)
-    {
+    for (int i = 2, ip1 = 0; ip1 < 3; i = ip1++){
         Vector3 hatV = V - tri.E[i] * (nu[i] / tri.sqrLenE[i]);
         Real sqrLenHatV = Dot(hatV, hatV);
-        if (sqrLenHatV > 0)
-        {
+        if (sqrLenHatV > 0){
             Vector3 hatDelta = Delta[i] - tri.E[i] * del[i] / tri.sqrLenE[i];
             Real alpha = -Dot(hatV, hatDelta);
-            if (alpha >= 0)
-            {
+            if (alpha >= 0){
                 Real sqrLenHatDelta = Dot(hatDelta, hatDelta);
                 Real beta = alpha * alpha - sqrLenHatV * (sqrLenHatDelta - sphere.rsqr);
-                if (beta >= 0)
-                {
+                if (beta >= 0){
                     Real tbar = (alpha - sqrt(beta)) / sqrLenHatV;
-
                     Real mu = Dot(tri.ExU[i], Delta[i]);
                     Real omega = Dot(tri.ExU[i], hatV);
-                    if (mu + omega * tbar >= 0)
-                    {
-                        if (del[i] + nu[i] * tbar >= 0)
-                        {
-                            if (delp[i] + nu[i] * tbar <= 0)
-                            {
+                    if (mu + omega * tbar >= 0){
+                        if (del[i] + nu[i] * tbar >= 0){
+                            if (delp[i] + nu[i] * tbar <= 0){
                                 // The constraints are satisfied, so tbar
                                 // is the time of contact.
-                                contactTime = tbar;
-                                contactPoint = sphere.C + tbar * sphereVelocity;
-                                return CONTACT;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+                                contactTime = tbar; contactPoint = sphere.C + tbar * sphereVelocity; return CONTACT;
+    }   }   }   }   }   }   }
 
-    // Test for contact with the sphere wedges. We know that |V|^2 > 0
-    // because of a previous early-exit test.
-    for (int im1 = 2, i = 0; i < 3; im1 = i++)
-    {
+    // Test le contact avec les coin de la sphere. on sait que|V|^2 > 0 grace a un test de sortie precedant.
+    for (int im1 = 2, i = 0; i < 3; im1 = i++){
         Real alpha = -Dot(V, Delta[i]);
-        if (alpha >= 0)
-        {
+        if (alpha >= 0){
             Real sqrLenDelta = Dot(Delta[i], Delta[i]);
             Real beta = alpha * alpha - sqrLenV * (sqrLenDelta - sphere.rsqr);
-            if (beta >= 0)
-            {
+            if (beta >= 0){
                 Real tbar = (alpha - sqrt(beta)) / sqrLenV;
-                if (delp[im1] + nu[im1] * tbar >= 0)
-                {
-                    if (del[i] + nu[i] * tbar <= 0)
-                    {
+                if (delp[im1] + nu[im1] * tbar >= 0){
+                    if (del[i] + nu[i] * tbar <= 0){
                         // The constraints are satisfied, so tbar is the
                         // first time of contact.
-                        contactTime = tbar;
-                        contactPoint = sphere.C + tbar * sphereVelocity;
-                        return CONTACT;
-                    }
-                }
-            }
-        }
-    }
+                        contactTime = tbar; contactPoint = sphere.C + tbar * sphereVelocity; return CONTACT;
+    }   }   }   }   }
 
     // The ray does not intersect the sphere-swept volume, so the sphere and
     // tri do not come into contact.
-    contactTime = 0;             // invalid
-    contactPoint = { 0, 0, 0 };  // invalid
-    return NO CONTACT;
+    contactTime = 0; contactPoint = { 0, 0, 0 }; return NO CONTACT;
 }
 
 \end{verbatim}~\cite{sphere_casting_onto_triangle_collision}
