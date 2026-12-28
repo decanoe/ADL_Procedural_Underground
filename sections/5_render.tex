@@ -41,13 +41,13 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
 
   Chaque instance de \emph{Mesh} contiendra l'ensemble des positions des points de son maillage sous forme de vecteur, ainsi que l'ensemble de
   ses triangles sous la forme d'un vecteur de 3-uplet \code{(indice1, indice2, indice3)}. Cette approche permettra l'ajout et la suppression de faces
-  ainsi qu'une itération plus compréhensible. Comme pour le composant de transformation, chaque instance disposera d'un attribut booléen \code{dirty}
+  ainsi qu'une itération plus compréhensible. Comme pour le composant de transformation, chaque instance disposera d'un attribut booléen \code{isDirty}
   indiquant si le maillage a été modifié.
 
   Bien que cette classe ne soit pas dédiée à l'affichage du maillage, elle stockera tout de même les objets OpenGL (\emph{VAO}, \emph{VBO} et \emph{EBO})
   nécessaires à son rendu en maillage de triangles ainsi qu'à son rendu en maillage filaire. Ces objets ne seront cependant pas créés immédiatement lors de
   la création d'une nouvelle instance. À la place, ils seront définis lors du premier appel à leur accesseur. De même, ils ne seront pas mis à jour lorsque
-  le maillage est modifié, mais attendront un nouvel appel à l'accesseur (qui regardera la valeur de \code{dirty} pour déterminer si les objets OpenGL doivent
+  le maillage est modifié, mais attendront un nouvel appel à l'accesseur (qui regardera la valeur de \code{isDirty} pour déterminer si les objets OpenGL doivent
   être mis à jour). L'idée étant de ne générer et modifier les objets OpenGL que si le maillage doit être affiché.
 
 \subsection{Textures}

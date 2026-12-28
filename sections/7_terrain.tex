@@ -257,7 +257,7 @@ propres tunnels et plateformes.
 
     En plus des composants relatifs au terrain, chaque chunk aura un \emph{MeshRendererComponent} ainsi qu'un \emph{MeshColliderComponent}
     (voir section~\fullref{sec:render:component} et~\fullref{sec:physics:component}) pour permettre l'affichage et les collisions.
-    \todoNDC{Composant de collisions}
+    \todoNDC{référence vers le composant de collisions}
 
   \subsubsection{Composants}
     Deux composants seront utilisés pour décrire la scène. Le premier composant \emph{TerrainComposant} permettra surtout de retrouver l'entité de terrain
@@ -265,7 +265,7 @@ propres tunnels et plateformes.
     représenter un terrain.
 
     Le second composant \emph{ChunkComposant} sera attaché à chaque chunk et stockera la position du chunk dans le terrain ainsi que le tableau de densités
-    qui lui est associé. Il contiendra aussi un champ \code{dirty} indiquant si le maillage de l'objet est à jour.
+    qui lui est associé. Il contiendra aussi un champ \code{isDirty} indiquant si le maillage de l'objet est à jour.
 
   \subsubsection{Système}
     Les fonctionnalités décrites précédemment seront aussi divisées en deux systèmes \emph{TerrainSystem} et \emph{ChunkSystem} responsables respectivement
@@ -281,5 +281,5 @@ propres tunnels et plateformes.
     l'aide de sa table de hachage et modifiera les densités nécessaires à l'aide du système \emph{ChunkSystem}.
 
     Le système \emph{ChunkSystem} permettra la modification de densité de chaque chunk individuellement en indiquant le composant à modifier. Cette modification
-    passera le champ \code{dirty} à \code{vrai} pour indiquer que le maillage doit être reconstruit. Pour finir, le système de chunk sera appelé à chaque frame pour
-    recréer les maillages des chunks dont le champ \code{dirty} est mis à \code{vrai}.
+    passera le champ \code{isDirty} à \code{vrai} pour indiquer que le maillage doit être reconstruit. Pour finir, le système de chunk sera appelé à chaque frame pour
+    recréer les maillages des chunks dont le champ \code{isDirty} est mis à \code{vrai}.
