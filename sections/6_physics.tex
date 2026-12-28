@@ -517,78 +517,22 @@ Si on le souhaite on peut aussi luis fournir les autre entite pour quel teste la
 
 \subsection{idee abandonee}% idea graveyard
 
-\subsubsection{premiere intuition coll tri-sphere}
+\subsubsection{premiere intuition coll triangle-sphere}
 \label{sec:collision:grave_intui1}
-\todoEV{brief explenation}
-% \subsubsection{plan from triangle}
-% \label{sec:collision:p_from_t}
-% triangle: $\{P_1(d, e, f), P_2(i, j, k), P_3(l, m, n)$
-%
-% $S_1 = P_1-P_2, S_2 = P_3-P_1$
-%
-% $A = S_1[1]S_2[2] - S_1[2]S_2[1]$
-%
-% $B = S_1[2]S_2[0] - S_1[0]S_2[2]$
-%
-% $C = S_1[1]S_2[0] - S_1[0]S_2[1]$
-%
-% $Plan = (A, B, C)$
-% $D = -Plan*P_1: \sum Plan[i]*P_1[i]$
-%
-% plane: $(A, B, C, D)$
-%
-% \subsubsection{sphere intersect plane}
-% \label{sec:collision:s_inter_p}
-% sphere: $C = (x_0, y_0, z_0)$  $r$
-% plan: $Ax + By + Cz + D = 0$
-% $$d = \frac{|A x_0 + B y_0 + C z_0 + D|}{\sqrt{A^2 + B^2 + C^2}}$$
-% $\frac{1}{\sqrt{V}} = $
-% $d<r: intesection$
-%
-% \subsubsection{projection center of sphere on plan}
-% \label{sec:collision:proj_s_p}
-%
-% $$t=\frac{Ad-Ax_0+Be-By_0+Cf-Cz_0}{A^2+B^2+C^2}$$
-% $$P_{proj} = (x_0+ta,y_0+tb,z_0+tc) $$
-%
-% \subsubsection{point inside triangle}
-% \label{sec:collision:p_in_t}
-% \begin{verbatim}
-% // from stack overflow
-% float sign (fPoint p1, fPoint p2, fPoint p3)
-% {
-%     return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
-% }
-%
-% bool PointInTriangle (fPoint pt, fPoint v1, fPoint v2, fPoint v3)
-% {
-%     float d1, d2, d3;
-%     bool has_neg, has_pos;
-%
-%     d1 = sign(pt, v1, v2);
-%     d2 = sign(pt, v2, v3);
-%     d3 = sign(pt, v3, v1);
-%
-%     has_neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
-%     has_pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
-%
-%     return !(has_neg && has_pos);
-% }
-% \end{verbatim}
-% $PointInTriangle(P(x_0, y_0, z_0), P_1, P_1, P_3)$
-%
-% \subsubsection{intesection triangle - circle}
-% \label{sec:collision:t_in_c}
-% premierement exlure les cas triviaux: pour chaque point du triangle $|P_t-P_c|<R_s$
-% sinon tester chaque edge du triangle\ref{sec:collision:l_in_c}.
-%
-% \subsubsection{intersection ligne - circle}
-% \label{sec:collision:l_in_c}
-%
-% $det = r^2*d_r^2-D^2$
+
+Le system de calcul d'intersection entre un triangle et une sphere que j'ais ici n'est que la derniere version. J'ai aupartavant fait des recherche rapide qui m'avait presenter une autre methode qui apres reflexion etait fausse.
+
+L'idee etait de commencer par prendre la distance~\cite{sphere_plane_collision_detector} entre la sphere et le plan~\cite{plane_equation_finder} former par le triangle. si cet distance est inferieur au rayon de la sphere on peut projeter~\cite{projection_point_plane} le centre de la sphere sur le plan et faire les calcul en deux dimension. je me suis cependant rendu compte que les calcul commencait a devnir peut comprehensible avec beaucoup de cas speciaux ou qu'il fallait que je recupere le rayon du cercle sur le plan en fonction de la distance au cercle. J'ai donc rechercher si ils existait une meilleur technique et suis tomber sur celle detailler plus haut.
+
 \subsubsection{exact arithemetic}
-\todoEV{brief explenation}
 \label{sec:collision:grave_exactmath}
+
+Sur le papier de lancer de sphere~\cite{ray_casting_sphere} l'auteur presente les limitation des calcul avec des nombres reel (erreur d'aroondi, erreur de precision, \dots) et propose un solution: l'exact arithemetique.
+
+Cela consiste a representer les nombres sous forme $x+y\sqrt{d}$ avec $x$, $y$ et $d$ rationel. Cela fonctione extrement bien lors du lancer de rayon cependant lorsque je me suis renseigner en profondeur cela semble compliquer a implementer pour un gain minime en temps reels. Rien que le zero se retrouve avec une infinitee de representation et ou verifier le signe d'un nombre requierd une dizaine de ligne en C++. Deplus les interet son limiter si je ne l'utilise que pour une seul fonction de collision. Je ne vais donc pas l'implementer mais cela reste une piste d'amelioration possible si j'ai besoin de plus de precision notament sur d'autre projet.
+
 \subsubsection{capsule}
 \todoEV{brief explenation}
 \label{sec:collision:grave_capsule}
+
+A l'origine le joueur etait censer avoir une boite de collision en capsule. cependant nous souhaition aussi que le joueur est des calcul de collision en sweep (prediction de collision). bien que la collisoin avec une capsule soit faisable soit par sphere sweep soit avec un algo de detection plus conventionel~\cite{capsule_collision_code}. La prediction de collision avec une capsule (capsule sweep)~\cite{capsule_description} est legerement trop complexe pour valoir le coup dans les limites de se projet. Cela pourat cependant faire partie des choses que je pourait implementer en plus si l'occasion se presente.
