@@ -1,26 +1,26 @@
 % =========================
 %           Evan
 % =========================
-\section{physics}\label{sec:physics}
+\section{Physique}\label{sec:physics}
 %\section{Collision system}
 
-Le moteur doit principalement resoudre les collisions entre le joueur, les pnj\footnote{Personnage non joueur} et le terrain.
+Le moteur doit principalement résoudre les collisions entre le joueur, les PNJ\footnote{Personnage non joueur} et le terrain.
 
-J'ai decider que nous aurons uniquement de boite de collision spherique, Le mesh etant former de triangle le principal challenge est de detectez et resoudre les collision entre une sphere et un triangle en trois dimension.
+J'ai décidé que nous aurons uniquement besoin de boîtes de collision sphériques: le mesh étant formé de triangles, le principal challenge est de détecter et de résoudre les collisions entre une sphère et un triangle en trois dimensions.
 
-\subsection{Formules d'intesection utilisee}
+\subsection{Formules d'intesection utilisées}
 
-pour les collision entre sphere et triangle j'ai rapidement eu une intuition de la facon de les detectez qui s'est averer fausse~\ref{sec:collision:grave_intui1}. Je m'en suis rendu compte en faisant de recherche sur le sphere casting ou j'ai decouvert deux tres bon algorithme: un algorithme de distance entre un triagle et une sphere et un algorithme de sphere casting.
+Pour les collisions entre sphère et triangle, j'ai rapidement eu l'intuition de la façon de les détecter qui s'est avérée fausse~\ref{sec:collision:grave_intui1}. Je m'en suis rendu compte en faisant de recherche sur le sphere casting ou j'ai decouvert deux très bons algorithmes: un algorithme de distance entre un triangle et une sphère, et un algorithme de sphere casting.
 
-\subsubsection{distance triangle sphere}\label{sec:collision:sphere_tri}
+\subsubsection{Distance triangle/sphère}\label{sec:collision:sphere_tri}
 
-Pour verifier si une sphere est en collision avec un triangle la solution que j'ais trouver consiste a trouver la distance entre le centre de la sphere et le triangle pour la comparer avec le rayon de la sphere.
+Pour vérifier si une sphère est en collision avec un triangle, la solution que j'ai trouvée consiste à trouver la distance entre le centre de la sphère et le triangle pour la comparer avec le rayon de la sphère.
 
-Cet idee m'est venue apres etre tomber plusieur fois sur le meme papier. Les maths derriere reste encore obscur pour mois cependant en voici le principe.
+Cette idee m'est venue apres être tombée plusieurs fois sur le même papier. Les maths derrière restent encore obscures pour moi cependant en voici le principe.
 
-on definit un triange $T(P_A, P_B, P_C)$ comme $T(P_A, V_{(p_a, p_b)}, V_{(p_a, p_c)})$ renommer $T(P_t, V_0, V_1)$ pour faciliter la lecture.
+On définit un triange $T(P_A, P_B, P_C)$ comme $T(P_A, V_{(p_a, p_b)}, V_{(p_a, p_c)})$ renommé $T(P_t, V_0, V_1)$ pour faciliter la lecture.
 
-on peut ensuite definir $s$ et $t$ tel que $s \in [0, 1], t \in [0, 1], s + t \leq 1$ qui definise tout point sur le triangle par $P = T(s, t) = P_t + s*V_0 + t*V_1$. L'ensemble des couple $(s, t)$ sera appeler $G_{st}$
+On peut ensuite définir $s$ et $t$ tels que $s \in [0, 1], t \in [0, 1], s + t \leq 1$ qui définissent tout point sur le triangle par $P = T(s, t) = P_t + s*V_0 + t*V_1$. L'ensemble des couple $(s, t)$ sera appeler $G_{st}$
 
 La sphere est reduite a son centre $P_c$.
 
