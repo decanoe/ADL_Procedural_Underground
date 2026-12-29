@@ -28,9 +28,7 @@ Le joueur a aussi un composant physique ainsi qu'un composant de boite de collsi
 Le terrain est une entite unique n'ayant qu'un seul composant \emph{TerrainComposant} (voir section~\ref{sec:terrain:composant}). Il est présent uniquement pour avoir une reference fixe vers le terrain, plus precisement vert les chunk charger autour du joueur.
 \todoEV{link vers la description terrain:composant}
 
-\subsubsection{chunk}
-
-Les chunks sont des entite enfante du terrain, c'est ici que le mesh du terrain est stocker. Ils sont constituer de trois composant, la boite de collision en triangle mesh pour le system physique, un composant de rendu pour l'affichage et un chunk composant~\ref{} pour stocker les information propre a cette partie du terrain.
+Le terrain sera diviser en morceaux. Ils s'agit d'entite enfante du terrain, c'est ici que le mesh du terrain est stocker. Ils sont constituer de trois composant, la boite de collision en triangle mesh pour le system physique, un composant de rendu pour l'affichage et un chunk composant~\ref{} pour stocker les information propre a cette partie du terrain.
 \todoEV{link vers la description terrain:composant}
 \todoNDC{Enlever chunk et mettre "Le terrain aura comme enfant des entités représentants des morceaux de celui-ci."}
 

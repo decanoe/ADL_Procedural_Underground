@@ -443,7 +443,7 @@ Cela ne sert que a stocker ce que les movements que les entite souhaite faire, s
 
 \subsubsection{predire les collision}
 
-La routine de prediction des collisions va itereer sur certaine des enitee ayant a la fois une boite de collision spherique et un composant physique. Cette fonction va aussi prendre en seconde entree l'ensemble des autres entite ayant un composant de collision.
+La routine de prediction des collisions va itereer sur certaine des enitee ayant a la fois une boite de collision spherique et un composant physique. Ces entite sont retrouver par la valeur de \texttt{is_continuous}. Cette fonction va aussi prendre en seconde entree l'ensemble des autres entite ayant un composant de collision.
 
 Parmit les entite notable que cette routine prend en premier argument par exemple: le joueur. les entitee qui ne doivent jamais en traverser d'autre quite a avoir des calcul un peut plus complexe.
 
@@ -467,7 +467,7 @@ if (collision)
             cette_entite.velocite = 1/x *vecteur_corigge
 
         else
-            cette_entite.velocite = *vecteur_corigge
+            cette_entite.velocite = vecteur_corigge
 \end{verbatim}
 
 Si le deuxieme composant est un mesh de triangle, il y a deux possibilite. Soit il s'agit d'un objet soit il s'agit du terrain.
