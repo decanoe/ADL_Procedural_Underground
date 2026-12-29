@@ -527,4 +527,5 @@ Cela consiste a representer les nombres sous forme $x+y\sqrt{d}$ avec $x$, $y$ e
 \todoEV{brief explenation}
 
 A l'origine le joueur etait censer avoir une boite de collision en capsule. cependant nous souhaition aussi que le joueur est des calcul de collision en sweep (prediction de collision). bien que la collisoin avec une capsule soit faisable soit par sphere sweep soit avec un algo de detection plus conventionel~\cite{capsule_collision_code}. La prediction de collision avec une capsule (capsule sweep)~\cite{capsule_description} est legerement trop complexe pour valoir le coup dans les limites de se projet. Cela pourat cependant faire partie des choses que je pourait implementer en plus si l'occasion se presente.
-\todoNDC{Dire que la capsule sera approximée avec deux sphères ?}
+
+Pour le moment les boite de collision en capsule ou encore celle plus complexe peuvent etre aproximee avec le composant de collision liste de sphere.
