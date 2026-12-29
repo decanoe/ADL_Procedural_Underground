@@ -49,6 +49,7 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
   la création d'une nouvelle instance. À la place, ils seront définis lors du premier appel à leur accesseur. De même, ils ne seront pas mis à jour lorsque
   le maillage est modifié, mais attendront un nouvel appel à l'accesseur (qui regardera la valeur de \code{isDirty} pour déterminer si les objets OpenGL doivent
   être mis à jour). L'idée étant de ne générer et modifier les objets OpenGL que si le maillage doit être affiché.
+  \todoNDC{Ajouter accesseur vers sphère englobante}
 
 \subsection{Textures}
   Les textures OpenGL seront représentées par une classe \emph{Texture} permettant l'accès à leur taille, leur format ainsi qu'à leur nombre de niveaux de mipmaps.
