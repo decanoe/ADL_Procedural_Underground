@@ -429,7 +429,7 @@ return L
 \end{verbatim}~\cite{collision_tri_tri}
 
 
-\subsection{implementation dans le projet}
+\subsection{implementation dans le projet}\label{sec:physics:implementation}
 \todoEV{relier le ref a la description de la scene}
 \todoNDC{La relier à cette section, ajouter une sous section indiquant les composants et le système utilisé}
 Toute la logique aura lieux dans le systeme de physique. le systeme va iterer sur differente entite former de composant physique et/ou de composant de collision (collider).~\ref{}% scene
@@ -500,7 +500,7 @@ Cette fonction n'est pas utiliser par le systeme physique luis meme, elle permet
 
 Cette routine sera certainement surcharger pour cet effet. On va pouvoir lui indiquer une vitesse ou la laisser par default, changer la velociter ou l'adapter, avoir une direction ou un point a cibler \dots
 
-\subsubsection{acces a un sphere cast}
+\subsubsection{acces a un sphere cast}\label{sec:physics:accesSphereCast}
 
 pour modifier le terrain le joueur a besoin d'une methode de sphere cast~\ref{sec:collision:sphere_cast_triangle}. La fonction etant deja implementer pour les deplacement dans le system  physique nous alons l'exposer ici.
 la routine prendra une position, un rayon et une direction en entrer en renvera le point de collision le plus proche.

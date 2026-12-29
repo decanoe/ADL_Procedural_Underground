@@ -213,7 +213,7 @@ propres tunnels et plateformes.
 
 \subsection{Subdivision en chunks}\label{sec:terrain:chunk}
   Pour assurer la propriété infinie du terrain sans être contraint d'avoir l'entièreté des données chargées à chaque instant, le terrain sera divisé en morceaux
-  nommés \emph{chunks}. Ces chunks représenteront des sous-parties de la grille de données ($32x32x32$ cellules par exemple) et seront responsables de leur propre maillage.
+  nommés \emph{chunks}. Ces chunks représenteront des sous-parties de la grille de données ($32\times32\times32$ cellules par exemple) et seront responsables de leur propre maillage.
 
   Tous les chunks dans un rayon donné du joueur seront chargés en mémoire, mais seuls les chunks visibles à l'écran auront leur maillage généré (si un maillage d'un
   chunk proche a déjà été généré, il restera stocké en mémoire tant que le chunk est proche). La visibilité d'un chunk sera déterminée dans un premier temps par
@@ -236,10 +236,9 @@ propres tunnels et plateformes.
 
 \subsection{Modification en temps réel}
   Un aspect essentiel du jeu est la modification du terrain. Pour retirer (ou ajouter) de la matière au terrain, un sphere-cast sera d'abord effectué contre les
-  maillages des chunks (voir section~\fullref{???}) pour déterminer où modifier le terrain. La densité autour du point d'impact sera ensuite modifiée, puis les chunks
+  maillages des chunks (voir section~\ref{sec:physics:accesSphereCast}) pour déterminer où modifier le terrain. La densité autour du point d'impact sera ensuite modifiée, puis les chunks
   affectés verront leur maillage reconstruit. Un sphere-cast sera utilisé plutôt qu'un raycast afin de faciliter la destruction de parties fines du terrain (comme
   des stalactites) sans avoir à positionner le curseur exactement sur ces parties.
-  \todoNDC{référence vers spherecast}
 
   Puisque cette opération est susceptible d'être réalisée souvent (à chaque frame par exemple) et d'affecter plusieurs chunks (4 maximum si un coin est modifié),
   il est important que la génération du maillage soit rapide. C'est pourquoi la taille des chunks ne peut être fixée qu'après l'implémentation réalisée. Si cette
@@ -257,8 +256,7 @@ propres tunnels et plateformes.
     Ce n'est pas un problème dans la mesure où le joueur explore simplement la grotte et ne fera jamais d'aller-retour trop importants.
 
     En plus des composants relatifs au terrain, chaque chunk aura un \emph{MeshRendererComponent} ainsi qu'un \emph{MeshColliderComponent}
-    (voir section~\fullref{sec:render:component} et~\fullref{sec:physics:component}) pour permettre l'affichage et les collisions.
-    \todoNDC{référence vers le composant de collisions}
+    (voir section~\ref{sec:render:component} et~\ref{sec:physics:implementation}) pour permettre l'affichage et les collisions.
 
   \subsubsection{Composants}\label{sec:terrain:composant}
     Deux composants seront utilisés pour décrire la scène. Le premier composant \emph{TerrainComposant} permettra surtout de retrouver l'entité de terrain
