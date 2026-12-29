@@ -117,7 +117,7 @@ une légère perte en performance (qui est négligeable puisque ces méthodes ne
   
   \subsubsection{Mouvement brownien fractionnaire}
     Pour créer plus de détail dans les bruits sans changer leur fréquence initiale, il est possible d'additionner plusieurs fréquences différentes pondérées par
-    des facteurs d'amplitudes de plus en plus petits. L'une des approches est le mouvement brownien fractionnaire (ou FBM).
+    des facteurs d'amplitudes de plus en plus petits. L'une des approches est le mouvement brownien fractionnaire ou FBM (\cite{fbmNoise}).
 
     L'approche est la suivante. On commence avec une fréquence et une amplitude donnée. À chaque étape, on échantillonne le bruit avec la fréquence et l'amplitude
     courante, puis on multiplie la fréquence par une constante et on divise l'amplitude par une autre. On continue ainsi un certain nombre de fois, en sommant
