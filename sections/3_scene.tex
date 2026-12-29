@@ -4,7 +4,7 @@
 \clearpage
 \section{organisation de scène}\label{sec:scene}
 
-La scene est diviser entre plusieur entites. vous pouvez aussi vous referencer sur ce shema de l'organisation global du projet~\ref{fig:scene:organisation_scenique}.
+La scene est divisée entre plusieur entites. vous pouvez aussi vous referencer sur ce shema de l'organisation global du projet~\ref{fig:scene:organisation_scenique}.
 
 \begin{figure}
     \begin{subfigure}{.9\textwidth}
@@ -13,42 +13,43 @@ La scene est diviser entre plusieur entites. vous pouvez aussi vous referencer s
     \end{subfigure}
     \caption{Organisation interne des element composant la scene}\label{fig:scene:organisation_scenique}
 \end{figure}
+\todoNDC{Mettre la figure en annexe (ou la retirer si pas le temps)}
 
-\subsection{joueur}
+\subsection{Joueur}
 
-Le joueur est l'element centrale de la scene. Il est constituer de trois composant.
+Le joueur est l'élément centrale de la scene. Il est constitué de trois composant.
 
-Un composant joueur qui sera traiter par le system de joueur, ce composant est unique et sert a le demarquer des autres entites et permet de stocker quelque element propre a la physique du joueur. Le system joueur sert aussi a traiter les entree clavier de l'utilisateur pour les traduire en action (mouvement, affichage, debug, \dots).
+Un composant joueur \emph{PlayerComposant} qui sera traité par un system de joueur \emph{PlayerSystem}, ce composant est unique et sert a le demarquer des autres entites et permet de stocker quelque element propre a la physique du joueur.
+Le system joueur sert aussi a traiter les entree clavier de l'utilisateur pour les traduire en action (mouvement, affichage, debug, \dots).
 
-Le joueur a aussi un composant physique ansi qu'un composant de boite de collsion spherique. Ces deux composant sont nescessaire au system physique pour les traiter en appliquant la gravite ou encore en resolvant les collision.
+Le joueur a aussi un composant physique ainsi qu'un composant de boite de collsion spherique. Ces deux composant sont nescessaire au system physique pour les traiter en appliquant la gravite ou encore en resolvant les collision.
 
 \subsection{terrain}
-
-Le terrain est une entite unique n'ayant qu'un seul composant~\ref{}. Il est present uniquement pour avoir une reference fixe vers le terain, plus precisement vert les chunk charger autour du joueur.
+Le terrain est une entite unique n'ayant qu'un seul composant \emph{TerrainComposant} (voir section~\ref{sec:terrain:composant}). Il est présent uniquement pour avoir une reference fixe vers le terrain, plus precisement vert les chunk charger autour du joueur.
 \todoEV{link vers la description terrain:composant}
 
 \subsubsection{chunk}
 
 Les chunks sont des entite enfante du terrain, c'est ici que le mesh du terrain est stocker. Ils sont constituer de trois composant, la boite de collision en triangle mesh pour le system physique, un composant de rendu pour l'affichage et un chunk composant~\ref{} pour stocker les information propre a cette partie du terrain.
 \todoEV{link vers la description terrain:composant}
+\todoNDC{Enlever chunk et mettre "Le terrain aura comme enfant des entités représentants des morceaux de celui-ci."}
 
-\subsection{pnj}
-
-Les pnj des entitees que le joueur poura obsever se deplacer de maniere plus ou moin inteligente.
+\subsection{Personnages non-joueurs}
+Les Personnages non-joueurs (ou PNJ) sont des entités que le joueur poura obsever se deplacer de maniere plus ou moin inteligente.
 
 Elles ont un composant physique ansi qu'une boite de collision spherique pour le systeme physique.
-Un composant de rendu leur est aussi atribuer pour que le joueur puisse les voires.
+Un composant de rendu \emph{MeshRendererComponent} (voir section~\ref{sec:render:component}) leur est aussi attribué pour que le joueur puisse les voires.
 
-Les pnj ont aussi un composant NPC specifique pour pouvoir etre traiter par le system de pnj qui peut leur faire faire des action simple comme se deplacer dans un direction aleatoire ou encore s'eloigner du joueur en ligne droite si il s'approche.
+Les PNJ ont aussi un composant \emph{NPCComponent}\footnote{PNJ se traduit par NPC en anglais (\emph{non-player character})} specifique pour pouvoir etre traiter par le system de PNJ \emph{NPCSystem} qui peut leur faire faire des action simple comme se deplacer dans un direction aleatoire ou encore s'eloigner du joueur en ligne droite si il s'approche.
 
-Le dernier composant des pnj est un composant optionel. Si l'entite a un composant de pathfinding celuis ci va prendre les descision sur comment se depalcer en utilisant des algorithme plus complexe~\ref{}. C'est le composant qui permet au pnj de prendre de vrais descision, C'est le cerveau des pnj.
+Le dernier composant des pnj est un composant optionel. Si l'entite a un composant de pathfinding celuis ci sera utilisé pour prendre les descision de depalcement en utilisant des algorithme plus complexe (voir section~\ref{}). C'est le composant qui permet au PNJ de prendre de vrais décision, C'est le cerveau de ces personnages.
 \todoEV{link vers la description pathfinding\:\?\?}
 
-\subsection{props}
+\subsection{Props}
+Les props ou objet sont des objets inertes avec lesquels le joueur et les PNJ pouront interagir.
 
-Les props ou objet sont des objets statique avec lesquels le joueur et les pnj pouront interagir.
+Il ont un composant physique et un maillage de collision pour le system physique ansi qu'un composant de rendu pour etre afficher.
 
-Il ont un composant physique et un mesh de collision pour le system physique ansi qu'un composant de rendu pour etre afficher.
-
-Les props peuvent representer toute sort de choses allant du cube que l'on peut deplacer a un marqeur d'objectif a ateindre en passant par des augmentation a trouver.~\ref{}
+Les props peuvent representer toute sort de choses allant du cube que l'on peut deplacer a un marqeur d'objectif a ateindre en passant par des améliorations a trouver (voir section~\ref{}).
 \todoEV{link vers la description gameplay\:\?\?, seulement si utile}
+\todoNDC{Retirer améliorations si non décrite dans gameplay}

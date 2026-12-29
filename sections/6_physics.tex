@@ -12,8 +12,7 @@ J'ai decider que nous aurons uniquement de boite de collision spherique, Le mesh
 
 pour les collision entre sphere et triangle j'ai rapidement eu une intuition de la facon de les detectez qui s'est averer fausse~\ref{sec:collision:grave_intui1}. Je m'en suis rendu compte en faisant de recherche sur le sphere casting ou j'ai decouvert deux tres bon algorithme: un algorithme de distance entre un triagle et une sphere et un algorithme de sphere casting.
 
-\subsubsection{distance triangle sphere}
-\label{sec:collision:sphere_tri}
+\subsubsection{distance triangle sphere}\label{sec:collision:sphere_tri}
 
 Pour verifier si une sphere est en collision avec un triangle la solution que j'ais trouver consiste a trouver la distance entre le centre de la sphere et le triangle pour la comparer avec le rayon de la sphere.
 
@@ -142,14 +141,15 @@ region 2:
 \end{verbatim}~\cite{sphere_triangle_distance}
 
 
-\subsubsection{sphere casting collision avec triangle}
-\label{sec:collision:sphere_cast_triangle}
+\subsubsection{sphere casting collision avec triangle}\label{sec:collision:sphere_cast_triangle}
 
 Premierement, la raison pour laquel nous faison du sphere casting. On utilise cette methode pour trouver les collision avant qu'elle n'arrive pour corriger les vecteur de volicter avant le contact.
 Cela permet d'eviter de sacader en avancant dans un mur par exemple.
 
 L'algorithme~\cite{} que j'ais trouver utilise un systeme de lancer de rayon sur un \enquote{sphere-swept triangle}.
 Le principe est de reduire la sphere en un point et de gonfler le triangle avec le rayon $r$ de la sphere.
+
+\todoNDC{Empty citation}
 
 \begin{figure}[!htb]
     \centering
@@ -321,8 +321,7 @@ IntersectionType FindIntersection(Sphere sphere, Vector3 V,
 \end{verbatim}~\cite{sphere_casting_onto_triangle_collision}
 
 
-\subsubsection{interaction entre deux sphere}
-\label{sec:collision:sphere_sphere}
+\subsubsection{interaction entre deux sphere}\label{sec:collision:sphere_sphere}
 
 L'intersection entre deux sphere est simple a calculer, il sufit de calculer la distance entre les centres des sphere et de le comparer a la somme de leur rayon :
 
@@ -341,8 +340,7 @@ On peut meme recuperer le vecteur selon lequel decaler une des sphere:
 % need to be transform to capsule are to sphere with same radius, need to understand the cylinder collison.
 % from a sphere and a hauteur, (second sphere = sphere+transfo*hauteur)
 
-\subsubsection{sphere casting collision avec sphere}
-\label{sec:collision:sphere_cast_sphere}
+\subsubsection{sphere casting collision avec sphere}\label{sec:collision:sphere_cast_sphere}
 Le meme principe que pour le triangle~\ref{fig:collision:sphere_sewpt_tri} s'aplique, on peut degonfler une sphere pour gonfler l'autre.
 De meme si les deux sphere se deplace alors on peut combiner les vecteurs et les donner a la premiere sphere.
 
@@ -386,8 +384,7 @@ t = t1;
 return CONTACT;
 \end{verbatim}~\cite{ray_casting_sphere}
 
-\subsubsection{collision entre deux triangle}
-\label{sec:collision:tri_tri}
+\subsubsection{collision entre deux triangle}\label{sec:collision:tri_tri}
 La collision entre deux triangle est plus compliquer et j'ai eu du mal a trouver des information comprehensible.
 J'ai fini par me reposer sur un essay~\cite{collision_tri_tri} qui fournit un pseudo code et cite suffisament de source pour donner l'impression de s'etre renseigner.
 
@@ -436,6 +433,7 @@ return L
 
 \subsection{implementation dans le projet}
 \todoEV{relier le ref a la description de la scene}
+\todoNDC{La relier à cette section, ajouter une sous section indiquant les composants et le système utilisé}
 Toute la logique aura lieux dans le systeme de physique. le systeme va iterer sur differente entite former de composant physique et/ou de composant de collision (collider).~\ref{}% scene
 
 \subsubsection{modifier les velociter}
@@ -480,6 +478,7 @@ une foit tout les point de collision recuperer, jusqu'a un par triangle du model
 
 dans le cas du terrain nous travaillon sur 4 chunk maximum, nous interogerons l'entite pour en recuperer le maillage puis le traiter comme un simple objet. Cependant le mesh du terrain etant stocker dans une hashmap autour de sa position nous pouvons d'abord recuperer le tablaux de densiter prendre tout le point dans un cube autour de notre entite et ne demander que les triangle des point ou la densite autorise leur creation.~\ref{}%terrain
 \todoEV{ref le stockage du terrain en hashmap}
+\todoNDC{Pas (vraiment) de hashmap, méthode dans le système de terrain pour avoir une liste de chunks possiblement en collision avec une sphères (prendre la sphère englobante). Indiquer que cette méthode existe dans cette section, elle ne sera pas dans la section du terrain}
 
 \subsubsection{appliquer les velociter}
 
@@ -517,22 +516,20 @@ Si on le souhaite on peut aussi luis fournir les autre entite pour quel teste la
 
 \subsection{idee abandonee}% idea graveyard
 
-\subsubsection{premiere intuition coll triangle-sphere}
-\label{sec:collision:grave_intui1}
+\subsubsection{premiere intuition coll triangle-sphere}\label{sec:collision:grave_intui1}
 
 Le system de calcul d'intersection entre un triangle et une sphere que j'ais ici n'est que la derniere version. J'ai aupartavant fait des recherche rapide qui m'avait presenter une autre methode qui apres reflexion etait fausse.
 
 L'idee etait de commencer par prendre la distance~\cite{sphere_plane_collision_detector} entre la sphere et le plan~\cite{plane_equation_finder} former par le triangle. si cet distance est inferieur au rayon de la sphere on peut projeter~\cite{projection_point_plane} le centre de la sphere sur le plan et faire les calcul en deux dimension. je me suis cependant rendu compte que les calcul commencait a devnir peut comprehensible avec beaucoup de cas speciaux ou qu'il fallait que je recupere le rayon du cercle sur le plan en fonction de la distance au cercle. J'ai donc rechercher si ils existait une meilleur technique et suis tomber sur celle detailler plus haut.
 
-\subsubsection{exact arithemetic}
-\label{sec:collision:grave_exactmath}
+\subsubsection{exact arithemetic}\label{sec:collision:grave_exactmath}
 
 Sur le papier de lancer de sphere~\cite{ray_casting_sphere} l'auteur presente les limitation des calcul avec des nombres reel (erreur d'aroondi, erreur de precision, \dots) et propose un solution: l'exact arithemetique.
 
 Cela consiste a representer les nombres sous forme $x+y\sqrt{d}$ avec $x$, $y$ et $d$ rationel. Cela fonctione extrement bien lors du lancer de rayon cependant lorsque je me suis renseigner en profondeur cela semble compliquer a implementer pour un gain minime en temps reels. Rien que le zero se retrouve avec une infinitee de representation et ou verifier le signe d'un nombre requierd une dizaine de ligne en C++. Deplus les interet son limiter si je ne l'utilise que pour une seul fonction de collision. Je ne vais donc pas l'implementer mais cela reste une piste d'amelioration possible si j'ai besoin de plus de precision notament sur d'autre projet.
 
-\subsubsection{capsule}
+\subsubsection{capsule}\label{sec:collision:grave_capsule}
 \todoEV{brief explenation}
-\label{sec:collision:grave_capsule}
 
 A l'origine le joueur etait censer avoir une boite de collision en capsule. cependant nous souhaition aussi que le joueur est des calcul de collision en sweep (prediction de collision). bien que la collisoin avec une capsule soit faisable soit par sphere sweep soit avec un algo de detection plus conventionel~\cite{capsule_collision_code}. La prediction de collision avec une capsule (capsule sweep)~\cite{capsule_description} est legerement trop complexe pour valoir le coup dans les limites de se projet. Cela pourat cependant faire partie des choses que je pourait implementer en plus si l'occasion se presente.
+\todoNDC{Dire que la capsule sera approximée avec deux sphères ?}
