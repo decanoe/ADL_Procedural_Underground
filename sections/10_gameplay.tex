@@ -1,24 +1,31 @@
 % =========================
 %       Evan & Louna
 % =========================
-\section{gameplay}\label{sec:gameplay}
+\section{Boucle de gameplay}\label{sec:gameplay}
 
+La boucle de gameplay du projet sera simple, rien de plus qu'une preuve de concept du moteur. Le joueur contrôlera un personnage à la première 
+personne, sans modèle 3D. Son objectif sera de se déplacer dans la grotte générée procéduralement, partant d'un point de départ et en 
+direction d'un point d'arrivée tous deux aléatoires. Lorsque le joueur atteindra le point d'arrivée, une nouvelle grotte sera générée procéduralement, ainsi 
+qu'un nouveau point d'arrivée, et ainsi de suite sans vraie limite de fin.
 
-\subsection{player}
+Le joueur pourra observer dans la grotte des personnages non joueurs volants se déplaçant d'un point arbitraire à un autre, sans interaction 
+particulière avec le joueur. Il pourra également trouver dans la grotte des caisses avec lesquelles interagir physiquement.
 
-\subsubsection{controle}
+Le joueur aura la capacité de se déplacer dans la grotte, de sauter, ainsi que de créer des murs de roche ou de creuser les parois de la grotte.
+\newline
+
+Ces fonctionnalités représentent l'objectif de base à atteindre pour la complétion du projet, mais d'autres 
+fonctionnalités plus poussées pourront être ajoutées au fil du développement.
+
+\subsection{Contrôles}
 
 \begin{itemize}
 
-\item Z, Q, S, D : se deplacer, translation.
-\item Space bar : effectuer un saut.
-\item Drag souris : regarder autour.
-\item Click droit : ajouter du terrain devant soit.
-\item Click gauche : retirer du terrain devant soit.
-\item Echappe : libere la souris et mes en pause la scene.
+\item Z, Q, S, D : Déplacements du joueurs.
+\item Touche espace : Effectuer un saut.
+\item Déplacement de la souris : Déplacer la caméra autour du joueur.
+\item Click droit : Créer de la roche.
+\item Click gauche : Creuser de la roche.
+\item Touche échap : Met en pause le jeu, libère la souris pour accéder aux paramètres.
 
 \end{itemize}
-
-\subsubsection{objectif}
-\todoEV{a definir}
-intergair avec des boite, pouruivre ou eviter des pnj, trouver un drapeau?
