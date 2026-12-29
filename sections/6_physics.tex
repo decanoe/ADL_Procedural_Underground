@@ -6,35 +6,36 @@
 
 Le moteur doit principalement résoudre les collisions entre le joueur, les PNJ\footnote{Personnage non joueur} et le terrain.
 
-J'ai décidé que nous aurons uniquement besoin de boîtes de collision sphériques: le mesh étant formé de triangles, le principal challenge est de détecter et de résoudre les collisions entre une sphère et un triangle en trois dimensions.
+J'ai décidé que nous aurons uniquement besoin de boites de collision sphériques: le mesh étant formé de triangles, la principale difficulté est de détecter et de résoudre les collisions entre une sphère et un triangle en trois dimensions.
 
 \subsection{Formules d'intesection utilisées}
 
-Pour les collisions entre sphère et triangle, j'ai rapidement eu l'intuition de la façon de les détecter qui s'est avérée fausse~\ref{sec:collision:grave_intui1}. Je m'en suis rendu compte en faisant de recherche sur le sphere casting ou j'ai decouvert deux très bons algorithmes: un algorithme de distance entre un triangle et une sphère, et un algorithme de sphere casting.
+Pour les collisions entre sphère et triangle, ma première intuition de la façon de les détecter s'est avérée fausse~\ref{sec:collision:grave_intui1}. 
+Je m'en suis rendu compte en faisant des recherches sur le \emph{sphere casting} où j'ai decouvert deux très bons algorithmes: un algorithme de distance entre un triangle et une sphère, et un algorithme de \emph{sphere casting}.
 
 \subsubsection{Distance triangle/sphère}\label{sec:collision:sphere_tri}
 
 Pour vérifier si une sphère est en collision avec un triangle, la solution que j'ai trouvée consiste à trouver la distance entre le centre de la sphère et le triangle pour la comparer avec le rayon de la sphère.
 
-Cette idee m'est venue apres être tombée plusieurs fois sur le même papier. Les maths derrière restent encore obscures pour moi cependant en voici le principe.
+Cette idée m'est venue apres être tombé plusieurs fois sur le même papier. Les maths derrière restent encore obscures pour moi, cependant en voici le principe.
 
 On définit un triange $T(P_A, P_B, P_C)$ comme $T(P_A, V_{(p_a, p_b)}, V_{(p_a, p_c)})$ renommé $T(P_t, V_0, V_1)$ pour faciliter la lecture.
 
-On peut ensuite définir $s$ et $t$ tels que $s \in [0, 1], t \in [0, 1], s + t \leq 1$ qui définissent tout point sur le triangle par $P = T(s, t) = P_t + s*V_0 + t*V_1$. L'ensemble des couple $(s, t)$ sera appeler $G_{st}$
+On peut ensuite définir $s$ et $t$ tels que $s \in [0, 1], t \in [0, 1], s + t \leq 1$ qui définissent tout point sur le triangle par $P = T(s, t) = P_t + s*V_0 + t*V_1$. L'ensemble des couples $(s, t)$ sera appelé $G_{st}$.
 
-La sphere est reduite a son centre $P_c$.
+La sphere est réduite à son centre $P_c$.
 
-A partir d'ici la distance entre n'importe quel point du triangle et la sphere peut etre ecrit comme:
+À partir d'ici, la distance entre n'importe quel point du triangle et la sphère peut être écrit comme:
 
     $$D(s, t) = |T(s, t) - P_c|^2 = a*s^2 + 2*b*s*t + c*t^2 + 2*d*s + 2*e*t + f$$
 
-avec $a = V_0 \cdot V_0$, $b = V_0 \cdot V_1$, $c = V_1 \cdot V_1$, $d = V_0 \cdot (P_t - P_c)$, $e = V_1 \cdot (P_t - P_c)$ et enfin $f = (P_t - P_c) \cdot (P_t - P_c)$
+avec $a = V_0 \cdot V_0$, $b = V_0 \cdot V_1$, $c = V_1 \cdot V_1$, $d = V_0 \cdot (P_t - P_c)$, $e = V_1 \cdot (P_t - P_c)$ et enfin $f = (P_t - P_c) \cdot (P_t - P_c)$.
 
-Et c'est a ce moment ou les maths cessent de faire sens pour moi, je ne serait pas capable d'expliquer ni de prouver que cela fonctione.
+Et c'est à ce moment où les maths cessent de faire sens pour moi, je ne serais pas capable d'expliquer ni de prouver que cela fonctionne.
 
-De ce que j'ai comprit, il faut donc trouver $(s', t')$ qui minimise $D(s, t)$. $D$ est sensé etre une fonction continuellement différentiable. Donc soit le gradient est nul :$\nabla D = 2*(a*s + b*t + d, b*s + c*t + e) = (0, 0)$ et le point est a l'interieur de $G_{st}$. Soit le point se trouve en limite de $G_{st}$.
+De ce que j'ai compris, il faut donc trouver $(s', t')$ qui minimise $D(s, t)$. $D$ est censé être une fonction continuellement différentiable. Donc soit le gradient est nul :$\nabla D = 2*(a*s + b*t + d, b*s + c*t + e) = (0, 0)$ et le point est à l'interieur de $G_{st}$, soit le point se trouve en limite de $G_{st}$.
 
-Une foit la theorie dite, comment le calculer algorithmiquement? il faut commencer par calculer:
+Une foit la théorie dite, comment le calculer algorithmiquement? Il faut commencer par calculer:
 
 $$s' = \frac{(b*e - c*d)}{(a*c - b^2)}$$ $$t' = \frac{b*d - a*e}{a*c - b^2}$$
 
@@ -44,30 +45,30 @@ $$s' = \frac{(b*e - c*d)}{(a*c - b^2)}$$ $$t' = \frac{b*d - a*e}{a*c - b^2}$$
     \centering
     \includegraphics[width=.75\linewidth]{img/physique/diagrame-ST}
     \end{subfigure}
-    \caption{Differentiation des cas en fonction de $s'$ et $t'$}\label{fig:collision:st_diag}
+    \caption{Différentiation des cas en fonction de $s'$ et $t'$}\label{fig:collision:st_diag}
 \end{figure}
 
-On peut virifier si $(s', t') \in G_{st}$ alors le point le plus proche du centre de la sphere est $P_{close} = P_t + s'*V_0 + t'*V_1$, cas region 0 de la figure~\ref{fig:collision:st_diag}.
+On peut vérifier si $(s', t') \in G_{st}$ alors le point le plus proche du centre de la sphère est $P_{close} = P_t + s'*V_0 + t'*V_1$, soit la région 0 de la figure~\ref{fig:collision:st_diag}.
 
-Du peut que j'ai comprit des autre cas le graphe $D$ est paraboloid. On peut donc creer une elipse tel qu'elle ne touche le domaine $s + t = 1$, $s = 0$ ou $t = 0$ en un seul point. Le domaine a utiliser est determiner en fonction de la region de $(s', t')$.
+Du peu que j'ai compris des autres cas, le graphe $D$ est paraboloid. On peut donc créer une ellipse telle qu'elle ne touche le domaine $s + t = 1$, $s = 0$ où $t = 0$ en un seul point. Le domaine à utiliser est déterminé en fonction de la région de $(s', t')$.
 
 \begin{itemize}
-\item region 1 utilise le domaine $s + t = 1$.
-\item region 3 utilise le domaine $s = 0$.
-\item region 5 utilise le domaine $t = 0$.
+\item La région 1 utilise le domaine $s + t = 1$.
+\item La région 3 utilise le domaine $s = 0$.
+\item La région 5 utilise le domaine $t = 0$.
 
-\item region 2 utilse $s + t = 1$, $s = 0$ ou $(s, t) = (0, 1)$
-\item region 4 utilse $s = 0$, $t = 0$ ou $(s, t) = (0, 0)$
-\item region 6 utilse $s + t = 1$, $t = 0$ ou $(s, t) = (1, 0)$
+\item La région 2 utilse $s + t = 1$, $s = 0$ ou $(s, t) = (0, 1)$
+\item La région 4 utilse $s = 0$, $t = 0$ ou $(s, t) = (0, 0)$
+\item La région 6 utilse $s + t = 1$, $t = 0$ ou $(s, t) = (1, 0)$
 \end{itemize}
 
-Les cas speciaux des region 2, 4 et 6 son decider en \enquote{analysant les signes des dérivées directionnelles de $D$ le long des deux arêtes du triangle partageant le sommet}.
+Les cas spéciaux des régions 2, 4 et 6 sont decidés en \enquote{analysant les signes des dérivées directionnelles de $D$ le long des deux arêtes du triangle partageant le sommet}.
 
 \vspace{5mm}
 
-Heureusement pour nous un pseudo code a ete inclu dans l'article~\cite{sphere_triangle_distance} en voici un echantillion :
+Heureusement pour nous, un pseudo-code a été inclus dans l'article~\cite{sphere_triangle_distance}, en voici un échantillon :
 \begin{verbatim}
-determine dans quelle regions de s', t' faire les calcul:
+Détermine dans quelles régions de s', t' faire les calcul:
     s = b * e - c * d;
     t = b * d - a * e;
     det = a * c - b * b ;
@@ -112,7 +113,7 @@ region 1:
 region 2:
     tmp0 = b + d ;
     tmp1 = c + e ;
-    if ( tmp1 > tmp0 ){ // cas ou on choisit le domaine s + t = 1
+    if ( tmp1 > tmp0 ){ // cas où l'on choisit le domaine s + t = 1
         numer = tmp1 - tmp0 ;
         denom = a - 2 * b + c ;
         if ( numer >= denom ) {
@@ -123,7 +124,7 @@ region 2:
         }
         t = 1 - s;
     }
-    else { // cas ou on choisit le domaine s = 0
+    else { // cas où l'on choisit le domaine s = 0
         s = 0;
         if ( tmp1 <= 0 ) {
             t = 1;
@@ -141,13 +142,13 @@ region 2:
 \end{verbatim}~\cite{sphere_triangle_distance}
 
 
-\subsubsection{sphere casting collision avec triangle}\label{sec:collision:sphere_cast_triangle}
+\subsubsection{\emph{Sphere casting}: collision avec un triangle}\label{sec:collision:sphere_cast_triangle}
 
-Premierement, la raison pour laquel nous faison du sphere casting. On utilise cette methode pour trouver les collision avant qu'elle n'arrive pour corriger les vecteur de volicter avant le contact.
-Cela permet d'eviter de sacader en avancant dans un mur par exemple.
+Premièrement, la raison pour laquelle nous faisons du \emph{sphere casting}. On utilise cette méthode pour trouver les collisions avant qu'elles n'arrivent pour corriger les vecteurs de vélocité avant le contact.
+Cela permet d'éviter de saccader en avançant dans un mur par exemple.
 
-L'algorithme~\cite{sphere_triangle_distance} que j'ais trouver utilise un systeme de lancer de rayon sur un \enquote{sphere-swept triangle}.
-Le principe est de reduire la sphere en un point et de gonfler le triangle avec le rayon $r$ de la sphere.
+L'algorithme~\cite{sphere_triangle_distance} que j'ai trouvé utilise un systeme de lancer de rayon sur un \enquote{sphere-swept triangle}.
+Le principe est de réduire la sphère en un point et de gonfler le triangle avec le rayon $r$ de la sphère.
 
 \begin{figure}[!htb]
     \centering
@@ -169,19 +170,22 @@ Le principe est de reduire la sphere en un point et de gonfler le triangle avec 
     \centering
     \includegraphics[width=.70\linewidth]{img/physique/MovingSphereTriangle3}
     \end{subfigure}
-    \caption{Equivalence de la collision sphere-triangle et de la collision point sphere-swept triangle}\label{fig:collision:sphere_sewpt_tri}
+    \caption{Équivalence de la collision sphère/triangle et de la collision point/\emph{sphere-swept triangle}}\label{fig:collision:sphere_sewpt_tri}
 \end{figure}
 
-La collision peut ensuite etre traiter dans trois cas different.
-Le centre de la sphere passe par l'une des face du sphere swept triangle, par l'une des sphere au extremiter du triangle ou intersect l'un des demi cylindre sur les aretes du triangle.
+La collision peut ensuite être traitée dans trois cas differents.
+Le centre de la sphère passe par l'une des faces du \emph{sphere-swept triangle}, par l'une des sphères aux extrémités du triangle où intersecte l'un des demi-cylindres sur les arêtes du triangle.
 
-On pourait caculer chacune de ces intersection avec du ray casting classique, il n'y a que 8 forme a essayer, et on pourrait prendre le point qui minimise la distance.
-Cependant il est possible de l'optimiser un peut, si on commence par les face du triangle, qu' fasse le cylindre et que l'on finisse avec les sphere. Dans ce cas la premiere collision trouver sera forcemment celle qu'il nous faut et permet d'eviter quelque calcul inutile. De maniere plus intuitive si on calculais l'intersection avec la sphere en premier soit il faut faire des calcul plus compliquer pour s'assurer qu'on ne se retrouve pas a l'intersection de deux objet composant le volume (intersection entre la sphere et un cylindre par exemple), soit calculer l'emsemble des face et bord pour prendre la distance minimal.
+On pourrait caculer chacune de ces intersections avec du lancer de rayon classique, il n'y a que 8 formes à essayer, et on pourrait prendre le point qui minimise la distance.
+Cependant il est possible de l'optimiser un peu, si on commence par les faces du triangle, que l'on fasse le cylindre ensuite, et que l'on finisse avec les sphères. 
+Dans ce cas la premiere collision trouvée sera forcément celle qu'il nous faut et permet d'eviter quelques calculs inutiles. 
+De maniere plus intuitive, si l'on calculait l'intersection avec la sphère en premier, il faudrait soit faire des calculs plus compliqués pour s'assurer qu'on ne se retrouve pas à l'intersection de deux objets composant le volume (intersection entre la sphère et un cylindre par exemple), 
+soit calculer l'ensemble des faces et bords pour prendre la distance minimale.
 
 \vspace{5mm}
-encore une fois, heureusement pour nous l'article~\cite{sphere_casting_onto_triangle_collision} nous fournit un pseudo code permetantune implementation plus simple.
+Encore une fois, heureusement pour nous, l'article~\cite{sphere_casting_onto_triangle_collision} nous fournit un pseudo-code permetant une implémentation plus simple.
 
-pour commencer une definition des structure utiliser dans le pseudo code, elle seron adapte ou calculer a partir des composant de notre system.
+Pour commencer, une définition des structures utilisées dans le pseudo-code. Elles seront adaptées ou calculées à partir des composants de notre système.
 \begin{verbatim}
 struct Sphere{
     Vector3 C; // centre de la sphere
@@ -204,10 +208,10 @@ enum IntersectionType{ // pour retourner le type de collision
 };
 \end{verbatim}
 
-Voici desormais le pseudo code de la fonction en elle meme.
-V correspond a la velocite de la sphere, dans le pseudo code original le triangle pourait aussi avoir une velocite et V etait calculer avec $V = V_{sphere} - V_{triangle}$ cependant $V_{triangle}$ etant nul dans notre cas il n'y a plus besoin de la calculer.
+Voici desormais le pseudo-code de la fonction en elle-même.
+V correspond à la vélocite de la sphère, dans le pseudo-code original le triangle pouvait aussi avoir une vélocité et V était calculé avec $V = V_{sphere} - V_{triangle}$. $V_{triangle}$ étant nul dans notre cas, il n'y a plus besoin de la calculer.
 
-La fonction renvois si il y a contact, la position du contact ansi que le temp avant que la collision n'arrive.
+La fonction renvoie si il y a contact, la position du contact ansi que le temps avant que la collision n'arrive.
 \begin{verbatim}
 IntersectionType FindIntersection(Sphere sphere, Vector3 V,
     Triangle tri, Real& contactTime, Vector3& contactPoint){
@@ -266,8 +270,8 @@ IntersectionType FindIntersection(Sphere sphere, Vector3 V,
                 contactTime = tbar; contactPoint = sphere.C + tbar * sphereVelocity;
                 return CONTACT;
     }   }
-    // Test le contact avec les demis cylindres du volume sphere-swept.
-    // Tout d'abord', precalcul de quelque produit scalaire requi plus tard.
+    // Test le contact avec les demi-cylindres du volume sphere-swept.
+    // Tout d'abord, précalcul de quelques produits scalaires requis plus tard.
     Real del[3], delp[3], nu[3];
     for (int im1 = 2, i = 0; i < 3; im1 = i++){
         del[i] = Dot(tri.E[i], Delta[i]);
@@ -295,7 +299,7 @@ IntersectionType FindIntersection(Sphere sphere, Vector3 V,
                                 contactTime=tbar; contactPoint=sphere.C+tbar*sphereVelocity;
                                 return CONTACT;
     }   }   }   }   }   }   }
-    // Test le contact avec les coin de la sphere.
+    // Test le contact avec les coins de la sphère.
     // On sait que|V|^2 > 0 grace a un test de sortie precedant.
     for (int im1 = 2, i = 0; i < 3; im1 = i++){
         Real alpha = -Dot(V, Delta[i]);
@@ -319,13 +323,13 @@ IntersectionType FindIntersection(Sphere sphere, Vector3 V,
 \end{verbatim}~\cite{sphere_casting_onto_triangle_collision}
 
 
-\subsubsection{interaction entre deux sphere}\label{sec:collision:sphere_sphere}
+\subsubsection{Intersection entre deux sphères}\label{sec:collision:sphere_sphere}
 
-L'intersection entre deux sphere est simple a calculer, il sufit de calculer la distance entre les centres des sphere et de le comparer a la somme de leur rayon :
+L'intersection entre deux sphères est simple à calculer, il suffit de calculer la distance entre les centres des sphères et de le comparer à la somme de leur rayon :
 
     $$(distance(C_{s1}, C_{s2}) < R_{s1}+R_{s2}) ?~CONTACT : NO~CONTACT$$
 
-On peut meme recuperer le vecteur selon lequel decaler une des sphere:
+On peut même récuperer le vecteur selon lequel décaler une des sphères:
 
     $$V_{solveur} = \pm(R_{s1}+R_{s2}-distance(C_{s1}, C_{s2}))*normalize(vect(C_{s1}, C_{s2}))$$
 
@@ -338,28 +342,28 @@ On peut meme recuperer le vecteur selon lequel decaler une des sphere:
 % need to be transform to capsule are to sphere with same radius, need to understand the cylinder collison.
 % from a sphere and a hauteur, (second sphere = sphere+transfo*hauteur)
 
-\subsubsection{sphere casting collision avec sphere}\label{sec:collision:sphere_cast_sphere}
-Le meme principe que pour le triangle~\ref{fig:collision:sphere_sewpt_tri} s'aplique, on peut degonfler une sphere pour gonfler l'autre.
-De meme si les deux sphere se deplace alors on peut combiner les vecteurs et les donner a la premiere sphere.
+\subsubsection{\emph{Sphere casting}: collision avec une sphère}\label{sec:collision:sphere_cast_sphere}
+Le même principe que pour le triangle~\ref{fig:collision:sphere_sewpt_tri} s'applique, on peut dégonfler une sphère pour gonfler l'autre.
+De même si les deux sphères se déplacent, alors on peut combiner les vecteurs et les donner à la premiere sphère.
 
-Le calcul devient donc l'intersection entre le rayon $C_{s1}+T*V_{s1}$ et la sphere $S3 = Sphere\{C_{s2}, R_{s1}+R_{s2}\}$. avec $V_{s1} = V_{s1}-V_{s2}$ si les deux sphere se deplace.
-Nous cherchon $T_0$ tel que $C_{s1}+T_0*V_{s1}$ soit le point a l'intersection des deux shpere la plus proche de $C_{s1}$.
+Le calcul devient donc l'intersection entre le rayon $C_{s1}+T*V_{s1}$ et la sphère $S3 = Sphere\{C_{s2}, R_{s1}+R_{s2}\}$, avec $V_{s1} = V_{s1}-V_{s2}$ si les deux sphères se deplacent.
+Nous cherchons $T_0$ tel que $C_{s1}+T_0*V_{s1}$ soit le point à l'intersection des deux sphères les plus proches de $C_{s1}$.
 
-Je me suis apuier sur un arcticle afin m'aider dans mes calcul~\cite{ray_casting_sphere}.
+Je me suis appuyé sur un article afin de m'aider dans mes calculs~\cite{ray_casting_sphere}.
 
-Pour cela nous utiliserons $L = C_{s1}-C_{s3}$ et $T_{ca} = L \dot V_{s1}$
-A partir d'ici on peut deja dire que si $T_{ca} < 0$ le rayon ne pointe pas dans la direction de l'autre sphere.
+Pour cela nous utiliserons $L = C_{s1}-C_{s3}$ et $T_{ca} = L \dot V_{s1}$.
+À partir d'ici on peut déjà dire que si $T_{ca} < 0$ le rayon ne pointe pas dans la direction de l'autre sphère.
 
-On peut ensuite calculer $d^2 = L^2 - T_{ca}^2$ la distance minimum entre la ligne de $V_{s1}$ et le centre de la sphere $C_{s3}$.
-Si cette distance est superieur a $R_{s3}^2$ alors les deux sphere ne se toucherons pas.
+On peut ensuite calculer $d^2 = L^2 - T_{ca}^2$ la distance minimum entre la ligne de $V_{s1}$ et le centre de la sphère $C_{s3}$.
+Si cette distance est supérieure à $R_{s3}^2$ alors les deux sphères ne se toucheront pas.
 
-Nous pouvons donc desormais caluler les deux temps d'intesection entre le rayon et la sphere $T_1 = T_{ca} - \sqrt{R_{s3}^2 - d^2}$, et $T_2 = T_{ca} - \sqrt{R_{s3}^2 - d^2}$.
+Nous pouvons donc désormais caluler les deux temps d'intersection entre le rayon et la sphère $T_1 = T_{ca} - \sqrt{R_{s3}^2 - d^2}$, et $T_2 = T_{ca} - \sqrt{R_{s3}^2 - d^2}$.
 
-Ils nous suffit desormait de prendre $T_0 = min(T_1, T_2)$ en verifiant que $T_0$ soit positif.
-Puis calculer $P_{intesection} = C_{s1} + T_0 * V_{s1}$
+Il nous suffit désormais de prendre $T_0 = min(T_1, T_2)$ en vérifiant que $T_0$ soit positif.
+Puis de calculer $P_{intesection} = C_{s1} + T_0 * V_{s1}$.
 
 \vspace{5mm}
-Avec l'article, un pseudo code a ete fournis:
+Avec l'article, un pseudo-code a été fourni:
 \begin{verbatim}
 Vec3f L = sphere.center - ray.orig;
 float tca = L.dotProduct(ray.dir);
@@ -370,7 +374,7 @@ float thc = sqrt(sphere.radius * sphere.radius - d2);
 t1 = tca - thc;
 t2 = tca + thc;
 
-// verification pour s'assurer de prendre le point le plus
+// Vérification pour s'assurer de prendre le point le plus
 // proche de la sphere.
 if (t1 > t2) std::swap(t1, t2);
 if (t1 < 0) {
@@ -382,11 +386,11 @@ t = t1;
 return CONTACT;
 \end{verbatim}~\cite{ray_casting_sphere}
 
-\subsubsection{collision entre deux triangle}\label{sec:collision:tri_tri}
-La collision entre deux triangle est plus compliquer et j'ai eu du mal a trouver des information comprehensible.
-J'ai fini par me reposer sur un essay~\cite{collision_tri_tri} qui fournit un pseudo code et cite suffisament de source pour donner l'impression de s'etre renseigner.
+\subsubsection{Collision entre deux triangles}\label{sec:collision:tri_tri}
+La collision entre deux triangles est plus compliquée et j'ai eu du mal à trouver des informations comprehensibles.
+J'ai fini par me reposer sur un essai~\cite{collision_tri_tri} qui fournit un pseudo-code et cite suffisamment de sources pour donner l'impression de s'être renseigné.
 
-Il n'y a malheureusement pas de detail sur les principe mathematique utiliser, le pseudo code si dessous semble etre un brute force de toute les combinaison possible puis stocke tout les point de collision avant de les renvoier.
+Il n'y a malheureusement pas de détails sur les principes mathématiques utilisés, le pseudo-code si-dessous semble être un brute force de toutes les combinaisons possibles puis stocke tout les points de collision avant de les renvoyer.
 
 \begin{verbatim}
 Entrée : les sommets V des triangles T_0 et T_1
@@ -429,30 +433,33 @@ return L
 \end{verbatim}~\cite{collision_tri_tri}
 
 
-\subsection{implementation dans le projet}\label{sec:physics:implementation}
+\subsection{Implémentation dans le projet}\label{sec:physics:implementation}
 \todoEV{relier le ref a la description de la scene}
 \todoNDC{La relier à cette section, ajouter une sous section indiquant les composants et le système utilisé}
-Toute la logique aura lieux dans le systeme de physique. le systeme va iterer sur differente entite former de composant physique et/ou de composant de collision (collider).~\ref{}% scene
+Toute la logique aura lieu dans le système de physique. Le système va itérer sur differentes entitées formées de composants physique et/ou de composants de collision (collider).~\ref{}% scene
 
-\subsubsection{modifier les velociter}
+\subsubsection{Modifier les vélocités}
 
-La routine pour modifier les vecteur de velociter sera la premiere a s'activer. Elle s'apliquera sur toute les entite ayant un composant physique.
-Cette fonction servira a apliquer tout les changement eventuel avant de faire bouger l'entite. Ces changement peuvent etre une application de la graviter, un pnj qui change de target, l'apuis d'une touche pour le joueur, \dots.
+La routine pour modifier les vecteurs de vélocité sera la première à s'activer. Elle s'apliquera sur toutes les entités ayant un composant physique.
+Cette fonction servira à appliquer tous les changements eventuels avant de faire bouger l'entité. Ces changement peuvent être une application de la gravité, un PNJ qui change de cible, l'appui d'une touche pour le joueur, \dots.
 
-Cela ne sert que a modifier la velocitee que les entite souhaite avoir, sans verifier si elle est possible.
+Cela ne sert qu'à modifier la velocité que les entités souhaitent avoir, sans vérifier si elle est possible.
 
-\subsubsection{predire les collision}
+\subsubsection{Prédire les collisions}
 
-La routine de prediction des collisions va itereer sur certaine des enitee ayant a la fois une boite de collision spherique et un composant physique. Ces entite sont retrouver par la valeur de \texttt{is\_continuous}. Cette fonction va aussi prendre en seconde entree l'ensemble des autres entite ayant un composant de collision.
+La routine de prédiction des collisions va itérer sur certaines des entités ayant à la fois une boite de collision sphérique et un composant physique. Ces entités sont retrouvées par la valeur de \texttt{is\_continuous}. Cette fonction va aussi prendre en seconde entrée l'ensemble des autres entités ayant un composant de collision.
 
-Parmit les entite notable que cette routine prend en premier argument par exemple: le joueur. les entitee qui ne doivent jamais en traverser d'autre quite a avoir des calcul un peut plus complexe.
+Parmi les entités notables que cette routine prend en premier argument, par exemple: le joueur. Les entités qui ne doivent jamais en traverser d'autre quitte à avoir des calculs un peu plus complexe.
 
-Une fois que l'entitee sur laquelle la collision va avoir lieux est isolee la routine va devoir iterer sur chacune des autre entite de collision. Dans un soucis de garder l'aspect temps reels on ne fera qu'une seul fois la boucle. Une implementation plus juste devrais itereer jusqu'a ce que la velocite ne change pas pendant l'entiereter de la boucle.
+Une fois que l'entité sur laquelle la collision va avoir lieu est isolée, la routine va devoir itérer sur chacune des autres entités de collision. Dans un souci de garder l'aspect temps réel on ne fera qu'une seul fois la boucle. 
+Une implémentation plus juste devrait itérer jusqu'à ce que la vélocité ne change pas pendant l'entièreté de la boucle.
 
-Desormais nous travaillon sur une entite comprenant un composant physique et une boite de collision spherique ansi qu'une autre entitee ayant une boite de collision quelquonque.
-Nous pouvons donc encore diviser le travail en deux partie distincte: est que la deuxieme boite de collision est une sphere ou un mesh.
+Désormais nous travaillons sur une entité comprenant un composant physique et une boite de collision sphérique ainsi qu'une autre entité ayant une boite de collision quelconque.
+Nous pouvons donc encore diviser le travail en deux parties distinctes: est-ce que la deuxième boite de collision est une sphère ou un mesh.
 
-Si c'est une sphere nous faisont un simple lancer de sphere sur une sphere~\ref{sec:collision:sphere_cast_sphere}. Cela nous repond si une collision a lieux et a quel moment, on peut comparer ceci a l'atribut moment d'inertie du composant physique de l'entite. si la collision va avoir lieux cette frame de calcul alors on corrige les velocite de ces entitee en fonction de leur parametre physique.
+Si c'est une sphère nous faisons un simple lancer de sphère sur une sphère~\ref{sec:collision:sphere_cast_sphere}. 
+Cela nous répond si une collision a lieu et à quel moment, que l'on peut comparer à l'attribut moment d'inertie du composant physique de l'entité. 
+Si la collision va avoir lieu cette frame de calcul, alors on corrige les vélocités de ces entités en fonction de leur paramètres physiques.
 
 \begin{verbatim}
 if (collision)
@@ -470,62 +477,68 @@ if (collision)
             cette_entite.velocite = vecteur_corigge
 \end{verbatim}
 
-Si le deuxieme composant est un mesh de triangle, il y a deux possibilite. Soit il s'agit d'un objet soit il s'agit du terrain.
-Dans le cas d'un objet on itere sur l'ensemble de ces triangle et on test le sphere casting dessus~\ref{sec:collision:sphere_cast_triangle}. Une optimisation possible est de faire un test de collision avec un sphere d'un rayon composer de la longeur du vecteur de velociter plus le rayon initial de la sphere et Chaque mesh aura une sphere englobante. Nous pouvons donc d'abord testez si ces deux sphere s'intersecte~\ref{sec:collision:sphere_sphere} alors on peut commencer a faire le calcul plus lourd de lancer de sphere.
-une foit tout les point de collision recuperer, jusqu'a un par triangle du modele, on recupere le vecteur de velocite corrige a partir du point de collision le plus proche du centre de la sphere.
+Si le deuxieme composant est un mesh de triangle, il y a deux possibilités. Soit il s'agit d'un objet soit il s'agit du terrain.
+Dans le cas d'un objet on itère sur l'ensemble de ces triangles et on teste le \emph{sphere casting} dessus~\ref{sec:collision:sphere_cast_triangle}. Une optimisation possible est de faire un test de collision avec un sphere d'un rayon composer de la longeur du vecteur de velociter plus le rayon initial de la sphere et Chaque mesh aura une sphere englobante. Nous pouvons donc d'abord testez si ces deux sphere s'intersecte~\ref{sec:collision:sphere_sphere} alors on peut commencer a faire le calcul plus lourd de lancer de sphere.
+Une fois tous les points de collision recuperés, jusque à un par triangle du modèle, on récupère le vecteur de velocité corrigé à partir du point de collision le plus proche du centre de la sphère.
 
 
-\subsubsection{appliquer les velociter}
+\subsubsection{Appliquer les vélocités}
 
-Ceci est une routine \enquote{bete et mechante}, elle se contente de recuperer les entite avec un composant physique et d'ajouter leur velocite avec leur position pour trouver leur nouvel position.
-Il s'agit a la fois de la fonction la plus simple et de la plus importante car sans elle rien ne peut bouger.
+Ceci est une routine \enquote{bête et méchante}, elle se contente de récuperer les entités avec un composant physique et d'ajouter leur velocité avec leur position pour trouver leur nouvelle position.
+Il s'agit à la fois de la fonction la plus simple et de la plus importante car sans elle rien ne peut bouger.
 
-\subsubsection{corriger les collision restante}
+\subsubsection{Corriger les collisions restantes}
 
-Une fois arriver ici les entite on se sont deja deplacer, nous utilison cette routine pour verifier qu'aucune collision n'est arriver. nous modifions directement les position plutot que de passer par les velocite.
+Une fois arrivé ici les entités se sont déjà déplacées, nous utilisons cette routine pour verifier qu'aucune collision n'est arrivée. Nous modifions directement les positions plutôt que de passer par les velocités.
 
-Pour les entite pour lequel nous avons predit les collision ceci n'est qu'une simple verification que les calcul etait bon et apliquer une correction de derniere minute si nescessaire.
-Nous pourions aussi vouloir causer un leger overlap lors de la prediction pour qu'il soit corrige ici. Cela permetrais de fluidifier le gamplay. Notament car si on respecte la prediction a la lettre les objet s'arrete net a chaque collision cependant en faisant une partit des correction ici l'objet va se decaler pour poursuivre son chemin en evitant la collision. Comme sur des rampes par exemple.
+Pour les entités pour lesquelles nous avons prédit les collisions ceci n'est qu'une simple verification que les calculs sont bons et on applique une correction de dernière minute si nécessaire.
+Nous pourrions aussi vouloir causer un léger overlap lors de la prédiction pour qu'il soit corrigé ici. Cela permetrait de fluidifier le gameplay, 
+car si l'on respecte la prédiction à la lettre les objets s'arrêtent net à chaque collision. Cependant, en faisant une partie des corrections ici, l'objet va se décaler pour poursuivre son chemin en évitant la collision, comme sur des rampes par exemple.
 
-Pour les autre comme les props par exemple, l'entiereter de leur collision depend de cette routine. c'est ici qu'il verifie qu'il ne sont pas dans un pnj ou un joueur et se decale en consequence.
-cette fonction vas donc plutot utiliser les calcul de distance et d'intersection tel que~\ref{sec:collision:sphere_sphere} ou encore~\ref{sec:collision:sphere_tri}.
+Pour les autres comme les props par exemple, l'entièreté de leur collision depend de cette routine. C'est ici qu'il vérifie qu'ils ne sont pas dans un PNJ ou un joueur et se décale en conséquence.
+cette fonction vas donc plutôt utiliser les calculs de distance et d'intersection tels que~\ref{sec:collision:sphere_sphere} ou encore~\ref{sec:collision:sphere_tri}.
 
-cependant pour les colision entre props ou entre un prop et le terain. Pour chacun de leur triangle il nous faut recuperer l'ensemble des point de collision entre leur triangle~\ref{sec:collision:tri_tri}.
-puis pour chacun d'entre eu regarder de que coter de la normale du terrain elle se trouve (ou de l'objet qui ne bouge pas). Si le point de collision n'est pas du bon coter de la normal on calcul sa distance au plan former par le triangle. on peut ensuite regarder la distance maximum et ajouter le produit de la normal et de la distance a la position pour resoudre la collision. Ceci etant une operation couteuse (a faire pour chaque paire de triangle dans les deux entitee) on evitera un maximum de placer des props avec des mesh de triangle.
+Cependant, pour les collisions entre props ou entre un prop et le terrain., pour chacun de leurs triangles il nous faut récupérer l'ensemble des points de collision entre leurs triangles~\ref{sec:collision:tri_tri}.
+Puis pour chacun d'entre eux, il nous faut regarder de quel côté de la normale du terrain se trouve (ou de l'objet qui ne bouge pas). Si le point de collision n'est pas du bon côté de la normale on calcule sa distance au plan formé par le triangle. 
+On peut ensuite regarder la distance maximum et ajouter le produit de la normale et de la distance à la position pour résoudre la collision. Ceci étant une operation coûteuse (à faire pour chaque paire de triangles dans les deux entités) on evitera au maximum de placer des props avec des meshs de triangle.
 
 
-\subsubsection{changer la velociter}
+\subsubsection{Changer la vélocité}
 
-Cette fonction n'est pas utiliser par le systeme physique luis meme, elle permet plutot a des system exterieur de modifier la velociter d'un objet en fournissant une vitesse et une direction. Cela permet notamment au pnj de se deplacer ou de suivre leur ordre de pathfinding.
+Cette fonction n'est pas utilisée par le système physique lui-même, elle permet plutôt à des systèmes extérieurs de modifier la velocité d'un objet en fournissant une vitesse et une direction. Cela permet notamment au PNJ de se déplacer ou de suivre leur ordre de pathfinding.
 
-Cette routine sera certainement surcharger pour cet effet. On va pouvoir lui indiquer une vitesse ou la laisser par default, changer la velociter ou l'adapter, avoir une direction ou un point a cibler \dots
+Cette routine sera certainement surchargée pour cet effet. On va pouvoir lui indiquer une vitesse ou la laisser par defaut, changer la velocité ou l'adapter, avoir une direction ou un point à cibler \dots
 
-\subsubsection{acces a un sphere cast}\label{sec:physics:accesSphereCast}
+\subsubsection{Accès à un sphere cast}\label{sec:physics:accesSphereCast}
 
-pour modifier le terrain le joueur a besoin d'une methode de sphere cast~\ref{sec:collision:sphere_cast_triangle}. La fonction etant deja implementer pour les deplacement dans le system  physique nous alons l'exposer ici.
-la routine prendra une position, un rayon et une direction en entrer en renvera le point de collision le plus proche.
+Pour modifier le terrain le joueur a besoin d'une méthode de sphere cast~\ref{sec:collision:sphere_cast_triangle}. La fonction étant déjà implementée pour les déplacements dans le système physique nous allons l'exposer ici.
+La routine prendra une position, un rayon et une direction en entrée et renverra le point de collision le plus proche.
 
-pour cela elle devra tout de meme iterer sur chaque triangle du terrain ce qui la rend assez couteuse a utiliser, elle ne devrait cependant etre appeler uniquement periodiquement lors de modification de terrain.
+Pour cela elle devra tout de meme itérer sur chaque triangle du terrain ce qui la rend assez coûteuse à utiliser, elle ne devrait cependant être appelée uniquement périodiquement lors de modifications de terrain.
 
-Si on le souhaite on peut aussi luis fournir les autre entite pour quel teste la collision avec ceux ci (pnj, props, \dots).
+Si on le souhaite on peut aussi lui fournir les autres entités pour qu'elle teste la collision avec celles-ci (PNJ, props, \dots).
 
-\subsection{idee abandonee}% idea graveyard
+\subsection{Idées abandonnées}% idea graveyard
 
-\subsubsection{premiere intuition coll triangle-sphere}\label{sec:collision:grave_intui1}
+\subsubsection{Première intuition de collision triangle-sphère}\label{sec:collision:grave_intui1}
 
-Le system de calcul d'intersection entre un triangle et une sphere que j'ais ici n'est que la derniere version. J'ai aupartavant fait des recherche rapide qui m'avait presenter une autre methode qui apres reflexion etait fausse.
+Le system de calcul d'intersection entre un triangle et une sphère que j'ai ici n'est que la dernière version. J'ai auparavant fait des recherches rapides qui m'avaient presenté une autre methode, qui après réflexion était fausse.
 
-L'idee etait de commencer par prendre la distance~\cite{sphere_plane_collision_detector} entre la sphere et le plan~\cite{plane_equation_finder} former par le triangle. si cet distance est inferieur au rayon de la sphere on peut projeter~\cite{projection_point_plane} le centre de la sphere sur le plan et faire les calcul en deux dimension. je me suis cependant rendu compte que les calcul commencait a devnir peut comprehensible avec beaucoup de cas speciaux ou qu'il fallait que je recupere le rayon du cercle sur le plan en fonction de la distance au cercle. J'ai donc rechercher si ils existait une meilleur technique et suis tomber sur celle detailler plus haut.
+L'idée était de commencer par prendre la distance~\cite{sphere_plane_collision_detector} entre la sphère et le plan~\cite{plane_equation_finder} formé par le triangle. Si cette distance est inférieure au rayon de la sphère on peut projeter~\cite{projection_point_plane} le centre de la sphère sur le plan et faire les calculs en deux dimensions. 
+Je me suis cependant rendu compte que les calculs commencaient à devenir peu compréhensibles avec beaucoup de cas speciaux ou qu'il fallait que je récupere le rayon du cercle sur le plan en fonction de la distance au cercle. 
+J'ai donc recherché si il existait une meilleure technique et suis tombé sur celle detaillée plus haut.
 
-\subsubsection{exact arithemetic}\label{sec:collision:grave_exactmath}
+\subsubsection{Arithmétique exacte}\label{sec:collision:grave_exactmath}
 
-Sur le papier de lancer de sphere~\cite{ray_casting_sphere} l'auteur presente les limitation des calcul avec des nombres reel (erreur d'aroondi, erreur de precision, \dots) et propose un solution: l'exact arithemetique.
+Sur le papier de lancer de sphère~\cite{ray_casting_sphere}, l'auteur présente les limitations des calculs avec des nombres réels (erreurs d'arondi, de précision, \dots) et propose une solution: l'arithmétique exacte.
 
-Cela consiste a representer les nombres sous forme $x+y\sqrt{d}$ avec $x$, $y$ et $d$ rationel. Cela fonctione extrement bien lors du lancer de rayon cependant lorsque je me suis renseigner en profondeur cela semble compliquer a implementer pour un gain minime en temps reels. Rien que le zero se retrouve avec une infinitee de representation et ou verifier le signe d'un nombre requierd une dizaine de ligne en C++. Deplus les interet son limiter si je ne l'utilise que pour une seul fonction de collision. Je ne vais donc pas l'implementer mais cela reste une piste d'amelioration possible si j'ai besoin de plus de precision notament sur d'autre projet.
+Cela consiste à représenter les nombres sous forme $x+y\sqrt{d}$ avec $x$, $y$ et $d$ rationels. Cela fonctionne extrêmement bien lors du lancer de rayon, cependant lorsque je me suis renseigné en profondeur cela semble compliqué à implementer pour un gain minime en temps. 
+Rien que le zéro se retrouve avec une infinité de représentations et vérifier le signe d'un nombre requiert une dizaine de lignes en C++. De plus, les intérêts sont limités si je ne l'utilise que pour une seule fonction de collision. Je ne vais donc pas l'implémenter mais cela reste une piste d'amélioration possible si j'ai besoin de plus de précision, notamment sur d'autres projets.
 
-\subsubsection{capsule}\label{sec:collision:grave_capsule}
+\subsubsection{Capsule}\label{sec:collision:grave_capsule}
 \todoEV{brief explenation}
 
-A l'origine le joueur etait censer avoir une boite de collision en capsule. cependant nous souhaition aussi que le joueur est des calcul de collision en sweep (prediction de collision). bien que la collisoin avec une capsule soit faisable soit par sphere sweep soit avec un algo de detection plus conventionel~\cite{capsule_collision_code}. La prediction de collision avec une capsule (capsule sweep)~\cite{capsule_description} est legerement trop complexe pour valoir le coup dans les limites de se projet. Cela pourat cependant faire partie des choses que je pourait implementer en plus si l'occasion se presente.
+À l'origine le joueur était censé avoir une boite de collision en capsule. Cependant, nous souhaitions aussi que le joueur ait des calculs de collision en \emph{sweep} (prediction de collision). Bien que la collision avec une capsule soit faisable soit par \emph{sphere sweep} soit avec un algorithme de détection plus conventionnel~\cite{capsule_collision_code}. 
+, la prédiction de collision avec une capsule (capsule sweep)~\cite{capsule_description} est légèrement trop complexe pour valoir le coup dans les limites de ce projet. Cela pourrait cependant faire partie des choses que je pourrais implémenter en plus si l'occasion se présente.
 
-Pour le moment les boite de collision en capsule ou encore celle plus complexe peuvent etre aproximee avec le composant de collision liste de sphere.
+Pour le moment, les boites de collisions en capsule ou encore celles plus complexes peuvent être aproximées avec le composant de collision liste de sphere.
