@@ -439,7 +439,7 @@ Toute la logique aura lieux dans le systeme de physique. le systeme va iterer su
 La routine pour modifier les vecteur de velociter sera la premiere a s'activer. Elle s'apliquera sur toute les entite ayant un composant physique.
 Cette fonction servira a apliquer tout les changement eventuel avant de faire bouger l'entite. Ces changement peuvent etre une application de la graviter, un pnj qui change de target, l'apuis d'une touche pour le joueur, \dots.
 
-Cela ne sert que a stocker ce que les movements que les entite souhaite faire, sans verifier si il sont possible.
+Cela ne sert que a modifier la velocitee que les entite souhaite avoir, sans verifier si elle est possible.
 
 \subsubsection{predire les collision}
 
@@ -471,12 +471,9 @@ if (collision)
 \end{verbatim}
 
 Si le deuxieme composant est un mesh de triangle, il y a deux possibilite. Soit il s'agit d'un objet soit il s'agit du terrain.
-Dans le cas d'un objet on itere sur l'ensemble de ces triangle et on test le sphere casting dessus~\ref{sec:collision:sphere_cast_triangle}. Une optimisation possible est de faire un test de collision avec un sphere d'un rayon composer de la longeur du vecteur de velociter plus le rayon initial de la sphere, si le triangle est a l'exterieur de cette sphere la collision n'est pas possible.
+Dans le cas d'un objet on itere sur l'ensemble de ces triangle et on test le sphere casting dessus~\ref{sec:collision:sphere_cast_triangle}. Une optimisation possible est de faire un test de collision avec un sphere d'un rayon composer de la longeur du vecteur de velociter plus le rayon initial de la sphere et Chaque mesh aura une sphere englobante. Nous pouvons donc d'abord testez si ces deux sphere s'intersecte~\ref{sec:collision:sphere_sphere} alors on peut commencer a faire le calcul plus lourd de lancer de sphere.
 une foit tout les point de collision recuperer, jusqu'a un par triangle du modele, on recupere le vecteur de velocite corrige a partir du point de collision le plus proche du centre de la sphere.
 
-dans le cas du terrain nous travaillon sur 4 chunk maximum, nous interogerons l'entite pour en recuperer le maillage puis le traiter comme un simple objet. Cependant le mesh du terrain etant stocker dans une hashmap autour de sa position nous pouvons d'abord recuperer le tablaux de densiter prendre tout le point dans un cube autour de notre entite et ne demander que les triangle des point ou la densite autorise leur creation.~\ref{}%terrain
-\todoEV{ref le stockage du terrain en hashmap}
-\todoNDC{Pas (vraiment) de hashmap, méthode dans le système de terrain pour avoir une liste de chunks possiblement en collision avec une sphères (prendre la sphère englobante). Indiquer que cette méthode existe dans cette section, elle ne sera pas dans la section du terrain}
 
 \subsubsection{appliquer les velociter}
 
