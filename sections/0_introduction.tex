@@ -1,4 +1,30 @@
 % =========================
-%       all of us
+%           Noé
 % =========================
 \section{introduction}\label{sec:intro}
+\todoNDC{Vérifier fautes d'orthographes}
+\todoNDC{Ajouter DRG dans la bibliographie}
+Le projet que nous développerons au deuxième semestre s'inspire du jeu vidéo \emph{Deep Rock Galactic}~\cite{DRG}. \emph{Deep Rock Galactic} (aussi nommé DRG)
+est un jeu de tire à la première personne dans lequel un groupe de quatre joueurs incarne des nains explorant une grotte à la recherche de minéraux
+tout en se défendant contre des insectes géants.
+Notre objectif est de recréer une partie des mécaniques pour étudier leur fonctionnement, c'est pourquoi le logiciel final ressemblera plus à une démo technique
+qu'à un jeu vidéo jouable.
+
+Pour cela, nous créerons un ``simulateur de spéléologie'' dans lequel le joueur explorera une grotte générée procéduralement et dans laquelle évoluent différentes
+créatures. Le joueur pourra donc se déplacer dans le terrain et le modifier à sa guise en le creusant ou en rajoutant de la matière pour y créer des plateformes.
+L'accent sera mis sur l'aspect technique du projet, pour lequel nous réaliserons à la fois l'implémentation du pipeline de rendu 3D, mais aussi
+le moteur physique responsable des collisions ainsi que le pathfinding des créatures sans utiliser de librairies spécifiques (comme on pourrait trouver dans
+un moteur de jeu comme \emph{Unity} ou \emph{Unreal Engine}).
+
+Pour la réalisation de ce logiciel, nous partirons donc du projet de Moteur 3D réalisé par Noé De Caestecker comme base du pipeline de rendu, auquel nous
+ajouterons une librairie d'ECS pour la structuration des objets de la scène. Cette librairie sera la seule librairie externe utilisée pour le projet\footnote{
+avec celles déjà présentes dans le projet de Moteur 3D, à savoir SDL2, OpenGL, glew, glw, ImGUI (pour les menus) et Assimp (pour le chargement de maillages 3D depuis des fichiers)},
+l'ensemble des fonctionnalités seront implémentés par nos soins.
+
+En termes de contraintes techniques, le projet sera développé en C++ sous Linux à l'aide de CMakeLists pour la compilation. La structure originale du projet
+Visual Studio sera conservée afin de pouvoir compiler le projet sous Windows facilement. L'objectif est d'atteindre un minimum de 30 fps\footnote{\emph{Frames Per Seconds} ou images par secondes}
+sur les ordinateurs de la salle I2.213 afin de garder une démo jouable et fluide.
+
+Les sections suivantes décrieront en profondeur les technologies utilisées pour la réalisation de chacune des fonctionnalités voulues, ainsi que la structure
+globale du projet et de son code. Pour finir, la section~\fullref{sec:repartition} établira la répartition des tâches dans le groupe et le temps attribué à chacune
+d'entre elles.
