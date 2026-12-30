@@ -2,6 +2,7 @@
 %            Evan
 % =========================
 \section{organisation de scène}\label{sec:scene}
+\todoLD{Revérifier les fautes sur cette partie (signé Noé)}
 
 La scene est divisée entre plusieur entites. vous pouvez aussi vous referencer sur ce shema de l'organisation global du projet~\ref{fig:scene:organisation_scenique}.
 
@@ -12,7 +13,7 @@ La scene est divisée entre plusieur entites. vous pouvez aussi vous referencer 
     \end{subfigure}
     \caption{Organisation interne des element composant la scene}\label{fig:scene:organisation_scenique}
 \end{figure}
-\todoNDC{Mettre la figure en annexe (ou la retirer si pas le temps)}
+\todoEV{Mettre la figure en annexe ou la retirer si pas le temps (signé Noé)}
 
 \subsection{Joueur}
 
@@ -23,19 +24,18 @@ Le system joueur sert aussi a traiter les entree clavier de l'utilisateur pour l
 
 Le joueur a aussi un composant physique ainsi qu'un composant de boite de collsion spherique. Ces deux composant sont nescessaire au system physique pour les traiter en appliquant la gravite ou encore en resolvant les collision.
 
-\subsection{terrain}
+\subsection{Terrain}
 Le terrain est une entite unique n'ayant qu'un seul composant \emph{TerrainComposant} (voir section~\ref{sec:terrain:composant}). Il est présent uniquement pour avoir une reference fixe vers le terrain, plus precisement vert les chunk charger autour du joueur.
-\todoEV{link vers la description terrain:composant}
 
-Le terrain sera diviser en morceaux. Ils s'agit d'entite enfante du terrain, c'est ici que le mesh du terrain est stocker. Ils sont constituer de trois composant, la boite de collision en triangle mesh pour le system physique, un composant de rendu pour l'affichage et un chunk composant~\ref{} pour stocker les information propre a cette partie du terrain.
-\todoEV{link vers la description terrain:composant}
-\todoNDC{Enlever chunk et mettre "Le terrain aura comme enfant des entités représentants des morceaux de celui-ci."}
+Le terrain sera divisé en plusieurs morceaux, chacun représenté par une entité enfante de l'entité terrain.
+Ce sont ces entités qui possèderont le maillage du terrain (séparé en plusieurs sections).
+Elles seront constituées de trois composants : la boite de collision pour le system physique, un composant de rendu \emph{MeshRendererComponent} (voir section~\ref{sec:render:component}) pour l'affichage et un \emph{ChunkComposant} (voir section~\ref{sec:terrain:composant}) pour stocker les informations propres à chaque partie du terrain.
 
 \subsection{Personnages non-joueurs}
 Les Personnages non-joueurs (ou PNJ) sont des entités que le joueur poura obsever se deplacer de maniere plus ou moin inteligente.
 
 Elles ont un composant physique ansi qu'une boite de collision spherique pour le systeme physique.
-Un composant de rendu \emph{MeshRendererComponent} (voir section~\ref{sec:render:component}) leur est aussi attribué pour que le joueur puisse les voires.
+Un composant de rendu \emph{MeshRendererComponent} leur est aussi attribué pour que le joueur puisse les voires.
 
 Les PNJ ont aussi un composant \emph{NPCComponent}\footnote{PNJ se traduit par NPC en anglais (\emph{non-player character})} specifique pour pouvoir etre traiter par le system de PNJ \emph{NPCSystem} qui peut leur faire faire des action simple comme se deplacer dans un direction aleatoire ou encore s'eloigner du joueur en ligne droite si il s'approche.
 
@@ -47,6 +47,4 @@ Les props ou objet sont des objets inertes avec lesquels le joueur et les PNJ po
 
 Il ont un composant physique et un maillage de collision pour le system physique ansi qu'un composant de rendu pour etre afficher.
 
-Les props peuvent representer toute sort de choses allant du cube que l'on peut deplacer a un marqeur d'objectif a ateindre en passant par des améliorations a trouver (voir section~\ref{}).
-\todoEV{link vers la description gameplay\:\?\?, seulement si utile}
-\todoNDC{Retirer améliorations si non décrite dans gameplay}
+Les props peuvent representer toute sort de choses allant du cube que l'on peut deplacer au marqeur d'objectif a ateindre (voir section~\ref{sec:gameplay}).

@@ -174,7 +174,6 @@ propres tunnels et plateformes.
     l'algorithme des marching cubes plusieurs fois avant ce projet, une autre approche sera utilisée pour générer le maillage.
 
     \FloatBarrier
-    \todoNDC{Ajouter calcul de normales dans la generation de maillage}
   
   \subsubsection{Dual marching cubes}
     La seconde approche qui a été étudiée est celle du \emph{Dual Contouring}~\cite{dualContouring}.
@@ -231,7 +230,8 @@ propres tunnels et plateformes.
   La séparation en chunks du terrain présente un nouveau problème : le calcul des normales. Puisque le maillage du terrain total est séparé en plusieurs morceaux,
   les normales entre ces morceaux doivent coïncider (les positions coïncident déjà par construction).
   Ce problème est cependant trivial à résoudre dans la mesure où nous visons un style low-poly. Les normales sont donc calculées par face et n'ont donc pas
-  à être continues entre les différents maillages.
+  à être continues entre les différents maillages. Ces normales seront calculées sur le CPU à l'aide d'un produit vectoriel pour chaque face au moment où les faces
+  créées sur le GPU seront lues.
 
 \subsection{Modification en temps réel}
   Un aspect essentiel du jeu est la modification du terrain. Pour retirer (ou ajouter) de la matière au terrain, un sphere-cast sera d'abord effectué contre les

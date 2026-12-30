@@ -48,7 +48,26 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
   la création d'une nouvelle instance. À la place, ils seront définis lors du premier appel à leur accesseur. De même, ils ne seront pas mis à jour lorsque
   le maillage est modifié, mais attendront un nouvel appel à l'accesseur (qui regardera la valeur de \code{isDirty} pour déterminer si les objets OpenGL doivent
   être mis à jour). L'idée étant de ne générer et modifier les objets OpenGL que si le maillage doit être affiché.
-  \todoNDC{Ajouter accesseur vers sphère englobante}
+
+  \subsubsection*{Sphère englobante}
+  Pour finir, afin d'aider à l'optimisation des tests de collisions, chaque maillage disposera d'une position et d'un rayon décrivant la sphère englobante
+  du maillage. Une sphère sera utilisée plutôt qu'une boite rectangulaire alignée sur les axes puisque les objets auxquels sont attachés les maillages peuvent
+  subir des rotations, ce qui les rendrait inutiles. Pour calculer cette sphère englobante, l'algorithme de Welzl (\cite{welzl}) sera utilisé. Cet algorithme
+  fonctionne de façon récursive afin d'identifier les points se trouvant sur le bord de la sphère.
+
+  Pour commencer, l'algorithme crée deux listes $P$ et $R$ comprenant respectivement les points du maillage et les points trouvés sur le bord de la sphère
+  (la seconde liste est donc vide à l'initialisation).
+  À chaque étape, un point $p \in P$ est choisi (aléatoirement) et la sphère englobante $S$ des points $R \cup P \setminus \left\{p\right\}$ est calculée (récursivement).
+  Si le point $p$ se trouve dans la sphère $S$ crée, alors la sphère $S$ est la sphère englobante de l'ensemble $P$ et l'algorithme s'arrête. En revanche, si
+  $p$ est à l'extérieur de la sphère, alors $p$ doit appartenir au bord de la vraie sphère englobante. $p$ est alors ajouté à $R$ et l'algorithme recommence en
+  remplaçant $P$ par $P \setminus \left\{p\right\}$.
+  
+  Si $P$ est vide ou $\left|R\right| = 4$, l'algorithme s'arrête et la sphère minimale est calculée à l'aide
+  des points de $R$.
+  Dans les cas où $\left|R\right| \leq 2$, la sphère minimale est triviale. Si $\left|R\right| = 3$, la sphère est donnée par le cercle circonscrit sur le plan défini par les
+  trois points. Enfin, si $\left|R\right| = 4$, le centre $c$ de la sphère minimale est donné par le système linéaire suivant avec $R = \left\{p_1,p_2,p_3,p_4\right\}$.
+  \[2(p_i-p_1)\cdot c = \lVert p_i \rVert^2 - \lVert p_1 \rVert^2 \qquad \text{pour} \qquad i \in \left\{2,3,4\right\}\]
+  \todoNDC{Ajouter référence à l'algo dans la biblio}
 
 \subsection{Textures}
   Les textures OpenGL seront représentées par une classe \emph{Texture} permettant l'accès à leur taille, leur format ainsi qu'à leur nombre de niveaux de mipmaps.
@@ -74,7 +93,6 @@ une nouvelle instance à l'intérieur d'un pointeur intelligent.
 \subsection{Frame buffers}
   Pour finir, ce projet réutilisera la classe \emph{FrameBuffer} du projet de moteur 3D qui représente un frame buffer auquel on peut attacher
   des textures en renseignant leur port d'attachement aux programmes OpenGL.
-  \todoNDC{Maybe add more to this section ?}
 
 \subsection{Composants de rendu}\label{sec:render:component}
   En ce qui concerne l'intégration du pipeline graphique dans l'ECS, plusieurs composants seront utilisés.
