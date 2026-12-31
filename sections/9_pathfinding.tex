@@ -61,7 +61,7 @@ Cependant, en cas d’obstacles, l’algorithme continue naïvement dans la dire
 \newpage
 
 \subsection{A*, le meilleur des deux mondes}
-
+\label{sec:pathfinding:a_star}
 L’algorithme A* est donc une fusion de Djikstra et de Best-first glouton, permettant de profiter des points forts des deux en réduisant leurs points faibles.
 La priorité d’un voisin est ainsi calculée par la somme du coût de sa case, de tous les coûts précédents, et de la distance entre le voisin et B. 	
 Cela permet à l’algorithme de tracer un chemin direct si il n’y a pas d’obstacles, et de calculer plusieurs chemins possibles jusqu’à trouver le bon si il y en a.

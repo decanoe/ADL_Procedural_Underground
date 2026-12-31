@@ -1,50 +1,39 @@
 % =========================
 %            Evan
 % =========================
-\section{organisation de scène}\label{sec:scene}
+\section{Organisation de la scène}\label{sec:scene}
 \todoLD{Revérifier les fautes sur cette partie (signé Noé)}
 
-La scene est divisée entre plusieur entites. vous pouvez aussi vous referencer sur ce shema de l'organisation global du projet~\ref{fig:scene:organisation_scenique}.
-
-\begin{figure}
-    \begin{subfigure}{.9\textwidth}
-    \centering
-    \includegraphics[width=.70\linewidth]{img/ecs/Diagram_scene}
-    \end{subfigure}
-    \caption{Organisation interne des element composant la scene}\label{fig:scene:organisation_scenique}
-\end{figure}
-\todoEV{Mettre la figure en annexe ou la retirer si pas le temps (signé Noé)}
-
+La scène est divisée en plusieurs entités. Vous pouvez aussi vous référer à ce schéma de l'organisation globale du projet~\ref{fig:annexe:ecs_descrition}.
 \subsection{Joueur}
 
-Le joueur est l'élément centrale de la scene. Il est constitué de trois composant.
+Le joueur est l'élément central de la scène. Il est constitué de trois composants.
 
-Un composant joueur \emph{PlayerComposant} qui sera traité par un system de joueur \emph{PlayerSystem}, ce composant est unique et sert a le demarquer des autres entites et permet de stocker quelque element propre a la physique du joueur.
-Le system joueur sert aussi a traiter les entree clavier de l'utilisateur pour les traduire en action (mouvement, affichage, debug, \dots).
+Un composant joueur \emph{PlayerComposant}, qui sera traité par un système de joueur \emph{PlayerSystem}. Ce composant est unique, sert à le démarquer des autres entités et permet de stocker quelques éléments propres à la physique du joueur.
+Le système joueur sert aussi à traiter les entrées clavier de l'utilisateur pour les traduire en actions (mouvement, affichage, debug, \dots).
 
-Le joueur a aussi un composant physique ainsi qu'un composant de boite de collsion spherique. Ces deux composant sont nescessaire au system physique pour les traiter en appliquant la gravite ou encore en resolvant les collision.
+Le joueur a aussi un composant physique ainsi qu'un composant de boîte de collision sphérique. Ces deux composants sont nécessaires au système physique pour le traiter, en appliquant la gravité ou encore en résolvant les collisions.
 
 \subsection{Terrain}
-Le terrain est une entite unique n'ayant qu'un seul composant \emph{TerrainComposant} (voir section~\ref{sec:terrain:composant}). Il est présent uniquement pour avoir une reference fixe vers le terrain, plus precisement vert les chunk charger autour du joueur.
+Le terrain est une entité unique n'ayant qu'un seul composant \emph{TerrainComposant} (voir section~\ref{sec:terrain:composant}). Il est présent uniquement pour avoir une référence fixe vers le terrain, plus précisément vers les chunks chargés autour du joueur.
 
-Le terrain sera divisé en plusieurs morceaux, chacun représenté par une entité enfante de l'entité terrain.
-Ce sont ces entités qui possèderont le maillage du terrain (séparé en plusieurs sections).
-Elles seront constituées de trois composants : la boite de collision pour le system physique, un composant de rendu \emph{MeshRendererComponent} (voir section~\ref{sec:render:component}) pour l'affichage et un \emph{ChunkComposant} (voir section~\ref{sec:terrain:composant}) pour stocker les informations propres à chaque partie du terrain.
+Le terrain sera divisé en plusieurs morceaux, chacun représenté par une entité enfant de l'entité terrain.
+Ce sont ces entités qui posséderont le maillage du terrain (séparé en plusieurs sections).
+Elles seront constituées de trois composants : la boîte de collision pour le système physique, un composant de rendu \emph{MeshRendererComponent} (voir section~\ref{sec:render:component}) pour l'affichage et un \emph{ChunkComposant} (voir section~\ref{sec:terrain:composant}) pour stocker les informations propres à chaque partie du terrain.
 
 \subsection{Personnages non-joueurs}
-Les Personnages non-joueurs (ou PNJ) sont des entités que le joueur poura obsever se deplacer de maniere plus ou moin inteligente.
+Les personnages non-joueurs (ou PNJ) sont des entités que le joueur pourra observer se déplacer de manière plus ou moins intelligente.
 
-Elles ont un composant physique ansi qu'une boite de collision spherique pour le systeme physique.
-Un composant de rendu \emph{MeshRendererComponent} leur est aussi attribué pour que le joueur puisse les voires.
+Elles ont un composant physique ainsi qu'une boîte de collision sphérique pour le système physique.
+Un composant de rendu \emph{MeshRendererComponent} leur est aussi attribué pour que le joueur puisse les voir.
 
-Les PNJ ont aussi un composant \emph{NPCComponent}\footnote{PNJ se traduit par NPC en anglais (\emph{non-player character})} specifique pour pouvoir etre traiter par le system de PNJ \emph{NPCSystem} qui peut leur faire faire des action simple comme se deplacer dans un direction aleatoire ou encore s'eloigner du joueur en ligne droite si il s'approche.
+Les PNJ ont aussi un composant \emph{NPCComponent}\footnote{PNJ se traduit par NPC en anglais (\emph{non-player character})} spécifique pour pouvoir être traités par le système de PNJ \emph{NPCSystem}, qui peut leur faire faire des actions simples comme se déplacer dans une direction aléatoire ou encore s'éloigner du joueur en ligne droite s'il s'approche.
 
-Le dernier composant des pnj est un composant optionel. Si l'entite a un composant de pathfinding celuis ci sera utilisé pour prendre les descision de depalcement en utilisant des algorithme plus complexe (voir section~\ref{}). C'est le composant qui permet au PNJ de prendre de vrais décision, C'est le cerveau de ces personnages.
-\todoEV{link vers la description pathfinding\:\?\?}
+Le dernier composant des PNJ est un composant optionnel. Si l'entité a un composant de pathfinding, celui-ci sera utilisé pour prendre les décisions de déplacement en utilisant des algorithmes plus complexes (voir section~\ref{sec:pathfinding:a_star}). C'est le composant qui permet aux PNJ de prendre de vraies décisions, c'est le cerveau de ces personnages.
 
 \subsection{Props}
-Les props ou objet sont des objets inertes avec lesquels le joueur et les PNJ pouront interagir.
+Les props, ou objets, sont des objets inertes avec lesquels le joueur et les PNJ pourront interagir.
 
-Il ont un composant physique et un maillage de collision pour le system physique ansi qu'un composant de rendu pour etre afficher.
+Ils ont un composant physique et un maillage de collision pour le système physique, ainsi qu'un composant de rendu pour être affichés.
 
-Les props peuvent representer toute sort de choses allant du cube que l'on peut deplacer au marqeur d'objectif a ateindre (voir section~\ref{sec:gameplay}).
+Les props peuvent représenter toutes sortes de choses, allant du cube que l'on peut déplacer au marqueur d'objectif à atteindre (voir section~\ref{sec:gameplay}).
