@@ -6,8 +6,8 @@ Pour placer les entités dans la scène par rapport aux autres, chacune d'entre 
 Pour cela, un composant \emph{TransformComponent} sera utilisé.
 
 \subsection{Matrice de transformation}
-  Habituellement en rendu 3D, chaque modèle se voit attribué une matrice carrée $4 \times 4$. Cette matrice et l'utilisation
-  de coordonnées homogènes permet la réalisation de n'importe quelle transformation affine. La modification de ces matrices n'est
+  Habituellement en rendu 3D, chaque modèle se voit attribuer une matrice carrée $4 \times 4$. Cette matrice et l'utilisation
+  de coordonnées homogènes permettent la réalisation de n'importe quelle transformation affine. La modification de ces matrices n'est
   cependant pas intuitive : il est très difficile de retrouver la rotation appliquée à un objet à l'aide de la matrice finale.
 
   Cependant, ce projet n'a pas l'utilité de toutes ces transformations. Nous n'avons pas besoin d'homothéties non uniformes par exemple.
@@ -40,9 +40,9 @@ Pour cela, un composant \emph{TransformComponent} sera utilisé.
   \end{bmatrix}\]
   La matrice finale est donc :
   \[M = \begin{bmatrix}
-    f(1 - 2({q_j}^2 + {q_k}^2))  &   2f(q_i q_j - q_k q_r)        &   2f(q_i q_k - q_j q_r)        & p_x\\
-    2f(q_i q_j - q_k q_r)        &   f(1 - 2({q_i}^2 + {q_k}^2))  &   2f(q_j q_k - q_i q_r)        & p_y\\
-    2f(q_i q_k - q_j q_r)        &   2f(q_j q_k - q_i q_r)        &   f(1 - 2({q_i}^2 + {q_j}^2))  & p_z\\
+    f(1 - 2({q_j}^2 + {q_k}^2))  &   2f(q_i q_j - q_k q_r)        &   2f(q_i q_k + q_j q_r)        & p_x\\
+    2f(q_i q_j + q_k q_r)        &   f(1 - 2({q_i}^2 + {q_k}^2))  &   2f(q_j q_k - q_i q_r)        & p_y\\
+    2f(q_i q_k - q_j q_r)        &   2f(q_j q_k + q_i q_r)        &   f(1 - 2({q_i}^2 + {q_j}^2))  & p_z\\
     0 & 0 & 0 & 1
     \end{bmatrix}\]
   
@@ -50,35 +50,33 @@ Pour cela, un composant \emph{TransformComponent} sera utilisé.
   uniquement pour la lecture et ne sera recalculée que lorsqu'une modification est réalisée.
 
 \subsection{Arbre de scène}
-  Pour aider au placement des entités en relations aux autres, l'architecture d'un arbre de scène sera utilisé.
+  Pour aider au placement des entités en relations avec les autres, l'architecture d'un arbre de scène sera utilisée.
   Dans cette architecture, chaque objet est un nœud de l'arbre. Chaque arête de l'arbre représente une relation
-  père-fils entre les deux objets des nœuds. Chaque objet ne stocke que sa transformation locale, relative à son
+  père-fils entre les objets des deux nœuds. Chaque objet ne stocke que sa transformation locale, relative à son
   parent. Pour calculer la transformation globale d'un objet dans la scène, il suffit alors de multiplier sa matrice
-  locale à la matrice globale de son parent. Cette opération est récursive et s'arrête lorsque la racine de l'arbre
+  locale à la matrice globale de son parent ($M_\text{global} = M_{\text{parent},\,\text{global}} \cdot M_\text{local}$). Cette opération est récursive et s'arrête lorsque la racine de l'arbre
   est atteinte (dont la transformation locale est la même que celle globale).
 
   Tout comme pour la matrice de transformation locale (qui sera calculée à partir de ses composants), la matrice
   de transformation globale sera stockée dans le composant afin d'éviter les calculs redondants.
   Pour ce faire, chaque composant aura un attribut booléen \code{isDirty} indiquant si sa matrice globale stockée
   est à jour. Lorsqu'une modification est apportée à la transformation d'un objet, ce champ (ainsi que celui de
-  tous ces descendants) sera passé à \code{vrai}, mais leur matrice globale ne sera pas recalculée.
+  tous ses descendants) sera passé à \code{vrai}, mais leur matrice globale ne sera pas recalculée.
   La transformation globale ne sera recalculée que la prochaine fois qu'un morceau de code la demandera, évitant ainsi
   des calculs inutiles entre deux modifications d'un objet sans lecture intermédiaire.
 
   Plutôt que de stocker un arbre dans une structure séparée de l'ECS, les liens de parenté seront décrits dans le
-  composant via une référence à l'entité parente ainsi qu'une liste de références aux entités enfantes. Un test sera
+  composant via une référence à l'entité parente ainsi qu'une liste de références aux entités enfants. Un test sera
   réalisé à chaque modification du parent d'un objet afin de vérifier que cette modification ne crée pas un cycle
   dans l'arbre de scène.
 
 \subsection{Système}
   Comme discuté dans la section~\fullref{sec:ECS}, la tâche de mettre à jour les composants de transformation ne
   sera pas attribuée au composant lui-même, mais à un système \emph{TransformSystem}. C'est via ce système que les
-  informations relatives à la position, rotation, taille et parenté de chaque composant sera accédée.
-  La classe \emph{TransformSystem} servira donc en quelque sorte d'accesseurs aux champs du composant.
+  informations relatives à la position, la rotation, la taille et la parenté de chaque composant seront accessibles.
+  La classe \emph{TransformSystem} servira donc en quelque sorte d'accesseur aux champs du composant.
 
   En plus de permettre la lecture des matrices locales et globales de chaque objet (avec les calculs nécessaires),
-  le système permettra de modifier les positions, rotations et taille aussi bien localement que globalement. On
+  le système permettra de modifier les positions, rotations et tailles aussi bien localement que globalement. On
   pourra donc modifier la position locale d'un objet en indiquant la position globale à laquelle on souhaite qu'elle
   se trouve.
-
-\todoNDC{Vérifier fautes d'orthographe pour la section}
