@@ -453,7 +453,7 @@ Une fois que l'entité sur laquelle la collision va avoir lieu est isolée, la r
 Une implémentation plus juste devrait itérer jusqu'à ce que la vélocité ne change pas pendant l'entièreté de la boucle.
 
 Désormais, nous travaillons sur une entité comprenant un composant physique et une boîte de collision sphérique, ainsi que sur une autre entité ayant une boîte de collision quelconque.
-Nous pouvons donc encore diviser le travail en deux parties distinctes, selon que la deuxième boîte de collision est une sphère ou un mesh.
+Nous pouvons donc encore diviser le travail en deux parties distinctes, selon que la deuxième boîte de collision soit une sphère ou un mesh.
 
 Si c'est une sphère, nous faisons un simple lancer de sphère sur une sphère~\ref{sec:collision:sphere_cast_sphere}.
 Cela nous indique si une collision a lieu et à quel moment, que l'on peut comparer à l'attribut moment d'inertie du composant physique de l'entité.

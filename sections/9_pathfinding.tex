@@ -3,6 +3,9 @@
 % =========================
 \section{Pathfinding}
 
+\textit{Le contenu de cette section ainsi que les images qui l'illustre se basent sur un article de Red Blob Games \cite{site_ressource_pathfinding}}
+\newline
+
 Des personnages non joueurs volants seront présents dans le jeu. Chaque personnage aura pour rôle de se déplacer dans la grotte, vers un point choisi aléatoirement. Quand ce point est atteint, un nouveau point est calculé.
 Pour permettre un déplacement sans que le personnage n’essaie de passer à travers un mur de la grotte, il est nécessaire d’implémenter un algorithme de pathfinding.
 Dans le cadre de ce projet, l’algorithme choisi est A*.
@@ -32,7 +35,7 @@ L’algorithme itère ensuite sur le nœud avec la priorité la plus basse dans 
         \includegraphics[width=\textwidth]{img/pathfinding/Djikstra_parents}
         \caption{Parents des nœuds}
     \end{subfigure}
-    \caption{L'algorithme de Djikstra \cite{site_ressource_pathfinding}}
+    \caption{L'algorithme de Djikstra}
 \end{figure}
 
 Ainsi, l’algorithme de Djikstra s’étend dans toutes les directions de manière uniforme, ce qui assure que le premier chemin trouvé est le plus direct, car tous les chemins «avancent» à la même vitesse.
